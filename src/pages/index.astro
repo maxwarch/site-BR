@@ -46,17 +46,6 @@ const livretListeTexte =
 const livretPartPct = d.livret.prix > 0 ? Math.round((d.livret.prise_en_charge_club / d.livret.prix) * 100) : 0;
 const annexes = [d.cotisation_groupe, ...d.camping, d.forfait_energie];
 
-// Sous-titres éditoriaux des embarcations de location (enrichis par les tarifs & dispo live)
-const SUPPORT_DESCRIPTIONS: Record<string, string> = {
-  'canoe-bi': 'en duo sur le plan d’eau',
-  'canoe-mono': 'en solo sur le plan d’eau',
-  kayak: 'en solo ou en duo sur le plan d’eau',
-  canoe: 'idéal en famille ou entre amis',
-  paddle: "parfait pour une première fois sur l'eau",
-  'paddle-geant': "jusqu'à 8 personnes à bord",
-  hansa: 'bateau double, adapté au handicap et facile à prendre en main',
-};
-
 const allSessions = summary?.prochaines_sessions_stage ?? [];
 const hasMoreSessions = allSessions.length > 4;
 const seasonLabelFromDate = (iso: string): string => {
@@ -468,7 +457,7 @@ const currentYear = new Date().getFullYear();
         <ul class="embarcations" data-live-location>
           {liveSupports.map((sup) => {
             const range = formatPriceRange(sup.prix_min, sup.prix_max);
-            const desc = SUPPORT_DESCRIPTIONS[sup.id] ?? 'réservation en ligne à la séance';
+            const desc = sup.description || 'réservation en ligne à la séance';
             return (
               <li>
                 <a href={`https://location.bassin-rond.net/reservation/${sup.id}`}>

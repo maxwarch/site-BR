@@ -119,6 +119,7 @@ export interface TypeStage {
 export interface SupportSummary {
   id: string;
   nom: string;
+  description?: string;
   prix_min: number | null;
   prix_max: number | null;
   prochaines_dates_ouvertes: string[];
