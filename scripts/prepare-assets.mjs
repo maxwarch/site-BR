@@ -89,6 +89,8 @@ await mkdir(PUBLIC, { recursive: true });
 const variantes = await photos();
 const c = await code('css/style.css', 'css');
 const j = await code('js/main.js', 'js');
+await code('cms/editor.css', 'css');
+await code('cms/editor.js', 'js');
 await copierDossier(path.join(SITE, 'fonts'), path.join(PUBLIC, 'fonts'), (n) => n.endsWith('.woff2'));
 await copierDossier(path.join(IMAGES, 'logo'), path.join(PUBLIC, 'images/logo'), (n) => n.endsWith('.png'));
 

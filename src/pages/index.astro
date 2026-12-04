@@ -1,19 +1,23 @@
 ---
 import { getCacheControlHeader, getSiteData } from '../lib/api';
+import { cmsText } from '../lib/cms';
+import { verifyCmsSession } from '../lib/cmsAuth';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, photoAttrs } from '../lib/format';
 import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
 import VideoModal from '../components/VideoModal.astro';
 import AlerteForm from '../components/AlerteForm.astro';
 
-const data = await getSiteData();
-const { adhesion, centresAeres: d, summary, videos } = data;
+const editSession = await verifyCmsSession(Astro.request);
+const isEditMode = editSession !== null;
+const data = await getSiteData(isEditMode);
+const { adhesion, centresAeres: d, summary, videos, content } = data;
 const presseVideos = videos.filter((v) => v.categorie === 'presse');
 const vieVideos = videos.filter((v) => v.categorie === 'vie');
 const indexable = isIndexable();
 
 Astro.response.headers.set(
   'Cache-Control',
-  import.meta.env.DEV ? 'no-store' : getCacheControlHeader()
+  isEditMode ? 'private, no-store' : import.meta.env.DEV ? 'no-store' : getCacheControlHeader()
 );
 const assetVersion = import.meta.env.DEV
   ? Date.now()
@@ -97,7 +101,7 @@ const currentYear = new Date().getFullYear();
 <link rel="preload" as="image" href={pHero.src} imagesrcset={pHero.srcset} imagesizes="100vw" fetchpriority="high">
 <script type="application/ld+json" data-seo-jsonld set:html={jsonLdString} />
 </head>
-<body id="top">
+<body id="top" data-cms-edit={isEditMode ? 'true' : undefined} data-cms-user={editSession?.slack_user_name}>
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="top">
@@ -154,31 +158,31 @@ const currentYear = new Date().getFullYear();
         <li class="porte">
           <img src={pPorteStages.src} srcset={pPorteStages.srcset} sizes={pPorteStages.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
           <a class="porte__lien" href="#stages">
-            <span class="porte__quoi">Un stage pour mon enfant… ou pour moi</span>
-            <span class="porte__qui">Stages jeunes de 7 à 17 ans, et stages adultes</span>
+            <span class="porte__quoi" data-cms-text="hero.porte_stages.titre">{cmsText(content, 'hero.porte_stages.titre', 'Un stage pour mon enfant… ou pour moi')}</span>
+            <span class="porte__qui" data-cms-text="hero.porte_stages.sous_titre">{cmsText(content, 'hero.porte_stages.sous_titre', 'Stages jeunes de 7 à 17 ans, et stages adultes')}</span>
           </a>
           <a class="porte__direct" href="https://stages.bassin-rond.net/">Voir les dates<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
           <img src={pPorteGroupes.src} srcset={pPorteGroupes.srcset} sizes={pPorteGroupes.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
           <a class="porte__lien" href="#groupes">
-            <span class="porte__quoi">Venir en groupe</span>
-            <span class="porte__qui">Les formules centres aérés</span>
+            <span class="porte__quoi" data-cms-text="hero.porte_groupes.titre">{cmsText(content, 'hero.porte_groupes.titre', 'Venir en groupe')}</span>
+            <span class="porte__qui" data-cms-text="hero.porte_groupes.sous_titre">{cmsText(content, 'hero.porte_groupes.sous_titre', 'Les formules centres aérés')}</span>
           </a>
         </li>
         <li class="porte">
           <img src={pPorteLocation.src} srcset={pPorteLocation.srcset} sizes={pPorteLocation.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
           <a class="porte__lien" href="#location">
-            <span class="porte__quoi">Louer un bateau</span>
-            <span class="porte__qui">Canoë, kayak, paddle, Hansa</span>
+            <span class="porte__quoi" data-cms-text="hero.porte_location.titre">{cmsText(content, 'hero.porte_location.titre', 'Louer un bateau')}</span>
+            <span class="porte__qui" data-cms-text="hero.porte_location.sous_titre">{cmsText(content, 'hero.porte_location.sous_titre', 'Canoë, kayak, paddle, Hansa')}</span>
           </a>
           <a class="porte__direct" href="https://location.bassin-rond.net/">Réserver un créneau<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
           <img src={pPorteAdhesion.src} srcset={pPorteAdhesion.srcset} sizes={pPorteAdhesion.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
           <a class="porte__lien" href="#adhesion">
-            <span class="porte__quoi">Naviguer toute l'année</span>
-            <span class="porte__qui">L'adhésion au club</span>
+            <span class="porte__quoi" data-cms-text="hero.porte_adhesion.titre">{cmsText(content, 'hero.porte_adhesion.titre', "Naviguer toute l'année")}</span>
+            <span class="porte__qui" data-cms-text="hero.porte_adhesion.sous_titre">{cmsText(content, 'hero.porte_adhesion.sous_titre', "L'adhésion au club")}</span>
           </a>
         </li>
       </ol>
@@ -191,9 +195,9 @@ const currentYear = new Date().getFullYear();
         <img src={pLieu.src} srcset={pLieu.srcset} sizes={pLieu.sizes} width="2390" height="1792" loading="lazy" decoding="async" alt="Un Ilca et des Optimist naviguent sur le Bassin-Rond, devant une péniche et la berge boisée sous un ciel bleu.">
       </figure>
       <div class="ouverture__texte">
-        <h2 id="lieu-titre">L'eau d'abord, la forêt tout autour</h2>
-        <p>Le Bassin-Rond est un plan d'eau intérieur, calme et protégé. Les péniches rappellent le passé batelier du site, la forêt borde les rives, et l'on y glisse sur un moyen de locomotion écologique, non bruyant et non polluant.</p>
-        <p>C'est un terrain idéal pour apprendre : on navigue dans un contexte sécurisé, quel que soit son âge et son profil.</p>
+        <h2 id="lieu-titre" data-cms-text="lieu.titre">{cmsText(content, 'lieu.titre', "L'eau d'abord, la forêt tout autour")}</h2>
+        <p data-cms-text="lieu.p1">{cmsText(content, 'lieu.p1', "Le Bassin-Rond est un plan d'eau intérieur, calme et protégé. Les péniches rappellent le passé batelier du site, la forêt borde les rives, et l'on y glisse sur un moyen de locomotion écologique, non bruyant et non polluant.")}</p>
+        <p data-cms-text="lieu.p2">{cmsText(content, 'lieu.p2', "C'est un terrain idéal pour apprendre : on navigue dans un contexte sécurisé, quel que soit son âge et son profil.")}</p>
       </div>
     </div>
   </section>
@@ -201,10 +205,10 @@ const currentYear = new Date().getFullYear();
   <section class="chapitre chapitre--stages" id="stages" data-section aria-labelledby="stages-titre">
     <div class="stages">
       <div class="stages__texte">
-        <h2 id="stages-titre">Un stage pour mon enfant… ou pour moi</h2>
+        <h2 id="stages-titre" data-cms-text="stages.titre">{cmsText(content, 'stages.titre', 'Un stage pour mon enfant… ou pour moi')}</h2>
         <p class="fait">Stages jeunes : <span class="num">14 h – 17 h</span>, pendant les vacances</p>
-        <p>Pendant les vacances scolaires, les jeunes de 7 à 17 ans passent leurs après-midi sur l'eau, à la semaine. Ils sont encadrés par des moniteurs diplômés d'État, sur un plan d'eau calme où l'on progresse vite, du premier bord aux manœuvres avancées. Beaucoup reviennent d'une année sur l'autre.</p>
-        <p>Le club propose aussi des stages pour les adultes : les sessions ouvertes sont annoncées sur le site des stages.</p>
+        <p data-cms-text="stages.p1">{cmsText(content, 'stages.p1', "Pendant les vacances scolaires, les jeunes de 7 à 17 ans passent leurs après-midi sur l'eau, à la semaine. Ils sont encadrés par des moniteurs diplômés d'État, sur un plan d'eau calme où l'on progresse vite, du premier bord aux manœuvres avancées. Beaucoup reviennent d'une année sur l'autre.")}</p>
+        <p data-cms-text="stages.p2">{cmsText(content, 'stages.p2', 'Le club propose aussi des stages pour les adultes : les sessions ouvertes sont annoncées sur le site des stages.')}</p>
         {allSessions.length > 0 ? (
           <>
             <div class="live-sessions" data-live-stages>
@@ -345,16 +349,16 @@ const currentYear = new Date().getFullYear();
         <img src={pFlotte.src} srcset={pFlotte.srcset} sizes={pFlotte.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Une flotte serrée de dériveurs aux voiles blanches, rouges et turquoise.">
       </figure>
       <div class="flotte__liste">
-        <h3 id="flotte-titre">Un bateau pour chaque âge</h3>
+        <h3 id="flotte-titre" data-cms-text="flotte.titre">{cmsText(content, 'flotte.titre', 'Un bateau pour chaque âge')}</h3>
         <ul>
-          <li><span class="age">dès <span class="num">7</span> ans</span><strong>Optimist</strong><span>LE bateau pour découvrir la voile en toute sécurité.</span></li>
-          <li><span class="age">à deux</span><strong>Catamaran Newcat 12</strong><span>Pour les plus jeunes : à deux, plein de place, plus rigolo.</span></li>
-          <li><span class="age">solo ou double</span><strong>RS Quba</strong><span>Ultra polyvalent, parfait pour débuter en solo ou en double.</span></li>
-          <li><span class="age">dès <span class="num">11</span> ans</span><strong>Open Bic</strong><span>Il faut déjà avoir du niveau pour grimper cette monture.</span></li>
-          <li><span class="age">dès <span class="num">14</span> ans</span><strong>Ilca</strong><span>Vif, rapide et adaptable : des sensations assurées.</span></li>
-          <li><span class="age">à deux</span><strong>420</strong><span>À deux équipiers, pour débuter et aller jusqu'à la compétition.</span></li>
-          <li><span class="age">à plusieurs</span><strong>Ludic</strong><span>Bateau collectif, pour découvrir la voile tout en douceur.</span></li>
-          <li><span class="age">à deux</span><strong>Hansa</strong><span>Bateau double, adapté au handicap et facile à prendre en main.</span></li>
+          <li><span class="age">dès <span class="num">7</span> ans</span><strong>Optimist</strong><span data-cms-text="flotte.optimist">{cmsText(content, 'flotte.optimist', 'LE bateau pour découvrir la voile en toute sécurité.')}</span></li>
+          <li><span class="age">à deux</span><strong>Catamaran Newcat 12</strong><span data-cms-text="flotte.newcat12">{cmsText(content, 'flotte.newcat12', 'Pour les plus jeunes : à deux, plein de place, plus rigolo.')}</span></li>
+          <li><span class="age">solo ou double</span><strong>RS Quba</strong><span data-cms-text="flotte.rsquba">{cmsText(content, 'flotte.rsquba', 'Ultra polyvalent, parfait pour débuter en solo ou en double.')}</span></li>
+          <li><span class="age">dès <span class="num">11</span> ans</span><strong>Open Bic</strong><span data-cms-text="flotte.openbic">{cmsText(content, 'flotte.openbic', 'Il faut déjà avoir du niveau pour grimper cette monture.')}</span></li>
+          <li><span class="age">dès <span class="num">14</span> ans</span><strong>Ilca</strong><span data-cms-text="flotte.ilca">{cmsText(content, 'flotte.ilca', 'Vif, rapide et adaptable : des sensations assurées.')}</span></li>
+          <li><span class="age">à deux</span><strong>420</strong><span data-cms-text="flotte.420">{cmsText(content, 'flotte.420', 'À deux équipiers, pour débuter et aller jusqu’à la compétition.')}</span></li>
+          <li><span class="age">à plusieurs</span><strong>Ludic</strong><span data-cms-text="flotte.ludic">{cmsText(content, 'flotte.ludic', 'Bateau collectif, pour découvrir la voile tout en douceur.')}</span></li>
+          <li><span class="age">à deux</span><strong>Hansa</strong><span data-cms-text="flotte.hansa">{cmsText(content, 'flotte.hansa', 'Bateau double, adapté au handicap et facile à prendre en main.')}</span></li>
         </ul>
       </div>
     </div>
@@ -363,7 +367,7 @@ const currentYear = new Date().getFullYear();
   <section class="chapitre chapitre--groupes" id="groupes" data-section aria-labelledby="groupes-titre">
     <div class="groupes">
       <div class="groupes__tete">
-        <h2 id="groupes-titre">Venir en groupe et centres aérés</h2>
+        <h2 id="groupes-titre" data-cms-text="groupes.titre">{cmsText(content, 'groupes.titre', 'Venir en groupe et centres aérés')}</h2>
         <p>Les formules et tarifs ci-dessous sont réservés aux centres aérés : séjours de 4 ou 5 jours, à la journée ou à la demi-journée. Groupes de {d.groupe_minimum} personnes minimum ; {d.inclus.charAt(0).toLowerCase() + d.inclus.slice(1)}</p>
         <p class="groupes__autres">Comité d'entreprise, journée d'intégration ou autre groupe ? Le club vous accueille aussi : <a href="#infos">contactez-nous</a> pour organiser votre venue.</p>
       </div>
@@ -451,8 +455,8 @@ const currentYear = new Date().getFullYear();
       <img src={pLocation.src} srcset={pLocation.srcset} sizes={pLocation.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Canoës, kayaks et paddles colorés sur le bassin, devant les péniches et les grands arbres.">
     </figure>
     <div class="location">
-      <h2 id="location-titre">Louer un bateau, en famille ou entre amis</h2>
-      <p class="location__intro">Pas besoin d'être licencié : on choisit son embarcation et son créneau en ligne, on règle, et la confirmation arrive par e-mail avec un QR code d'accès. Débutants bienvenus.</p>
+      <h2 id="location-titre" data-cms-text="location.titre">{cmsText(content, 'location.titre', 'Louer un bateau, en famille ou entre amis')}</h2>
+      <p class="location__intro" data-cms-text="location.intro">{cmsText(content, 'location.intro', "Pas besoin d'être licencié : on choisit son embarcation et son créneau en ligne, on règle, et la confirmation arrive par e-mail avec un QR code d'accès. Débutants bienvenus.")}</p>
       {summary?.location_ouverte && nextLocationDate ? (
         <p class="location__statut" data-live-location-status>
           Créneaux ouverts en ligne — prochaines disponibilités dès le {formatShortDateFr(nextLocationDate)}.
@@ -506,7 +510,7 @@ const currentYear = new Date().getFullYear();
       <img src={pAdhesion.src} srcset={pAdhesion.srcset} sizes={pAdhesion.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des jeunes du club font une pyramide en riant sur un paddle géant, sur le Bassin-Rond.">
     </figure>
     <div class="adhesion">
-      <h2 id="adhesion-titre">Adhésion et tarifs à l'année</h2>
+      <h2 id="adhesion-titre" data-cms-text="adhesion.titre">{cmsText(content, 'adhesion.titre', "Adhésion et tarifs à l'année")}</h2>
       <p class="adhesion__intro" data-adhesion-intro>
         {introBase}
         {(adhesion.licencies > 0 || adhesion.labels_federaux > 0) && (
@@ -592,25 +596,25 @@ const currentYear = new Date().getFullYear();
 
   <section class="chapitre chapitre--vingt-quatre" id="les-24-heures-du-bassin-rond" data-section aria-labelledby="vq-titre">
     <div class="vq__tete">
-      <h2 id="vq-titre">Les 24 heures du Bassin-Rond <span class="vq__sous">Chaque année, le premier week-end de septembre</span></h2>
-      <p>Depuis le début des années 2000, l'évènement réunit plus de 5000 personnes sur un week-end. Reconnue d'intérêt communautaire, la manifestation est autant sportive que culturelle, et ouverte à tous, adhérent ou non.</p>
+      <h2 id="vq-titre"><span data-cms-text="vq.titre">{cmsText(content, 'vq.titre', 'Les 24 heures du Bassin-Rond')}</span> <span class="vq__sous" data-cms-text="vq.sous_titre">{cmsText(content, 'vq.sous_titre', 'Chaque année, le premier week-end de septembre')}</span></h2>
+      <p data-cms-text="vq.intro">{cmsText(content, 'vq.intro', "Depuis le début des années 2000, l'évènement réunit plus de 5000 personnes sur un week-end. Reconnue d'intérêt communautaire, la manifestation est autant sportive que culturelle, et ouverte à tous, adhérent ou non.")}</p>
     </div>
     <div class="vq__mosaique">
       <figure class="vq__a">
         <img src={pVqA.src} srcset={pVqA.srcset} sizes={pVqA.sizes} width="1800" height="1146" loading="lazy" decoding="async" alt="Un paddeur déguisé en cowboy sur le bassin, entouré de radeaux et de bateaux, lors de la dernière édition sur le thème western.">
-        <figcaption>Baptêmes nautiques : la dernière édition a pris des airs de western.</figcaption>
+        <figcaption data-cms-text="vq.fig_a">{cmsText(content, 'vq.fig_a', 'Baptêmes nautiques : la dernière édition a pris des airs de western.')}</figcaption>
       </figure>
       <figure class="vq__b">
         <img src={pVqB.src} srcset={pVqB.srcset} sizes={pVqB.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Le concert des 24 heures : un groupe joue sur scène devant le public, sous les arbres.">
-        <figcaption>Le concert.</figcaption>
+        <figcaption data-cms-text="vq.fig_b">{cmsText(content, 'vq.fig_b', 'Le concert.')}</figcaption>
       </figure>
       <figure class="vq__c">
         <img src={pVqC.src} srcset={pVqC.srcset} sizes={pVqC.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Une petite fille et une animatrice au chapeau de cow-boy font un atelier créatif sous la tente.">
-        <figcaption>Ateliers créatifs.</figcaption>
+        <figcaption data-cms-text="vq.fig_c">{cmsText(content, 'vq.fig_c', 'Ateliers créatifs.')}</figcaption>
       </figure>
       <figure class="vq__d">
         <img src={pVqD.src} srcset={pVqD.srcset} sizes={pVqD.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des enfants et leurs parents au jeu du lancer de balles, devant une structure gonflable jaune.">
-        <figcaption>Jeux et animations sur la pelouse.</figcaption>
+        <figcaption data-cms-text="vq.fig_d">{cmsText(content, 'vq.fig_d', 'Jeux et animations sur la pelouse.')}</figcaption>
       </figure>
     </div>
     <ul class="vq__programme">
@@ -623,8 +627,8 @@ const currentYear = new Date().getFullYear();
 
   <section class="chapitre chapitre--videos" id="videos" data-section aria-labelledby="videos-titre">
     <div class="videos__tete">
-      <h2 id="videos-titre">On parle de nous</h2>
-      <p>Télévision, radio, office de tourisme : les reportages consacrés au club, du plus récent au plus ancien.</p>
+      <h2 id="videos-titre" data-cms-text="videos.titre">{cmsText(content, 'videos.titre', 'On parle de nous')}</h2>
+      <p data-cms-text="videos.intro">{cmsText(content, 'videos.intro', 'Télévision, radio, office de tourisme : les reportages consacrés au club, du plus récent au plus ancien.')}</p>
     </div>
     <ol class="presse" id="liste-presse" data-plie="3">
       {presseVideos.map((v) => (
@@ -697,16 +701,16 @@ const currentYear = new Date().getFullYear();
   </section>
 
   <section class="chapitre chapitre--infos" id="infos" data-section aria-labelledby="infos-titre">
-    <h2 id="infos-titre">Venir au CDPA Bassin-Rond</h2>
+    <h2 id="infos-titre" data-cms-text="infos.titre">{cmsText(content, 'infos.titre', 'Venir au CDPA Bassin-Rond')}</h2>
     <div class="infos">
       <div class="infos__bloc">
-        <h3>Adresse</h3>
+        <h3 data-cms-text="infos.adresse_titre">{cmsText(content, 'infos.adresse_titre', 'Adresse')}</h3>
         <p>CDPA Bassin-Rond<br>403 rue Henri Deshays<br>59111 Bouchain</p>
-        <p class="note">Au centre du triangle Valenciennes, Cambrai et Douai.</p>
+        <p class="note" data-cms-text="infos.adresse_note">{cmsText(content, 'infos.adresse_note', 'Au centre du triangle Valenciennes, Cambrai et Douai.')}</p>
         <a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=403+rue+Henri+Deshays+59111+Bouchain">Itinéraire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       </div>
       <div class="infos__bloc">
-        <h3>Accueil</h3>
+        <h3 data-cms-text="infos.accueil_titre">{cmsText(content, 'infos.accueil_titre', 'Accueil')}</h3>
         <table class="horaires">
           <tbody>
             <tr><th scope="row">Du lundi au vendredi</th><td><span class="num">9 h – 12 h</span><br><span class="num">14 h – 18 h</span></td></tr>
@@ -715,9 +719,9 @@ const currentYear = new Date().getFullYear();
         </table>
       </div>
       <div class="infos__bloc">
-        <h3>Nous joindre</h3>
+        <h3 data-cms-text="infos.joindre_titre">{cmsText(content, 'infos.joindre_titre', 'Nous joindre')}</h3>
         <p class="infos__contacts"><a class="lien" href="tel:+33327357228"><span class="num">03 27 35 72 28</span></a><a class="lien" href="mailto:directeur@bassin-rond.net">directeur@bassin-rond.net</a></p>
-        <p class="note">Nous ne gérons ni le port ni la pêche.</p>
+        <p class="note" data-cms-text="infos.joindre_note">{cmsText(content, 'infos.joindre_note', 'Nous ne gérons ni le port ni la pêche.')}</p>
       </div>
     </div>
   </section>
@@ -726,7 +730,7 @@ const currentYear = new Date().getFullYear();
 <footer class="pied">
   <div class="pied__marque">
     <img src="/images/logo/BR-logo.png" width="347" height="239" alt="Le CDPA Bassin-Rond">
-    <p>Un club de voile unique, à Bouchain.</p>
+    <p data-cms-text="pied.accroche">{cmsText(content, 'pied.accroche', 'Un club de voile unique, à Bouchain.')}</p>
   </div>
   <ul class="pied__liens">
     <li><a href="https://www.facebook.com/bassin.rond">Facebook</a></li>
@@ -736,5 +740,11 @@ const currentYear = new Date().getFullYear();
   <p class="pied__legal">© {currentYear} CDPA Bassin-Rond</p>
 </footer>
 <VideoModal />
+{isEditMode && (
+  <>
+    <link rel="stylesheet" href={`/cms/editor.css?v=${assetVersion}`} />
+    <script src={`/cms/editor.js?v=${assetVersion}`} defer></script>
+  </>
+)}
 </body>
 </html>

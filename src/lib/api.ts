@@ -85,10 +85,26 @@ export interface VitrineVideo {
   date_exacte: boolean;
 }
 
+export interface ContentImageVariant {
+  l: number;
+  out: string;
+}
+
+export interface ContentBlock {
+  kind: 'text' | 'image';
+  text?: string | null;
+  src?: string | null;
+  srcset?: string | null;
+  alt?: string | null;
+  variants?: ContentImageVariant[] | null;
+  object_position?: string | null;
+}
+
 export interface VitrinePublic {
   adhesion: AdhesionData | null;
   centres_aeres: CentresAeresData | null;
   videos?: VitrineVideo[];
+  content?: Record<string, ContentBlock>;
 }
 
 export interface VacanceScolaire {
@@ -153,6 +169,7 @@ export interface SiteData {
   adhesion: AdhesionData;
   centresAeres: CentresAeresData;
   videos: VitrineVideo[];
+  content: Record<string, ContentBlock>;
   summary: ClubSummary | null;
   typesStage: TypeStage[];
   source: 'api' | 'fallback';
@@ -293,10 +310,14 @@ function normalizeLocalCentresAeres(raw: Record<string, any>): CentresAeresData 
   };
 }
 
-export async function getSiteData(): Promise<SiteData> {
+export function invalidateSiteDataCache(): void {
+  cachedData = null;
+}
+
+export async function getSiteData(bypassCache = false): Promise<SiteData> {
   const maxAgeMs = getCacheMaxAge() * 1000;
   const now = Date.now();
-  if (maxAgeMs > 0 && cachedData && cachedData.expiresAt > now) {
+  if (!bypassCache && maxAgeMs > 0 && cachedData && cachedData.expiresAt > now) {
     return cachedData.value;
   }
 
@@ -323,11 +344,12 @@ export async function getSiteData(): Promise<SiteData> {
     adhesion: vitrine.adhesion,
     centresAeres: vitrine.centres_aeres,
     videos: vitrine.videos ?? [],
+    content: vitrine.content ?? {},
     summary,
     typesStage,
     source: 'api',
   };
-  if (maxAgeMs > 0) {
+  if (!bypassCache && maxAgeMs > 0) {
     cachedData = { value, expiresAt: now + maxAgeMs };
   }
   return value;
