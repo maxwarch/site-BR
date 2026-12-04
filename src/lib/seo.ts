@@ -226,7 +226,7 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
         ],
         sameAs: [
           'https://www.facebook.com/bassin.rond',
-          'https://www.youtube.com/user/bassinrond/playlists',
+          'https://www.youtube.com/@cdpabassin-rond6198',
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -325,6 +325,11 @@ export function buildLlmsTxt(data: SiteData): string {
     }
   }
 
+  const lignesVideos = data.videos.map((v) => {
+    const mediaPrefix = v.media ? `${v.media} · ` : '';
+    return `- **${v.titre}** (${mediaPrefix}${v.date_libelle}) : ${v.description} — [Voir](${v.url})`;
+  });
+
   return [
     '# CDPA Bassin-Rond',
     '',
@@ -355,6 +360,10 @@ export function buildLlmsTxt(data: SiteData): string {
     '',
     `## Événement annuel : Les 24 heures du Bassin-Rond (${SITE_URL}/#les-24-heures-du-bassin-rond)`,
     '- Premier week-end de septembre, ouvert à tous (adhérent ou non), plus de 5 000 visiteurs : baptêmes nautiques, concert, jeux et ateliers créatifs.',
+    '',
+    `## Vidéos et reportages (${SITE_URL}/#videos)`,
+    '- Chaîne YouTube officielle : https://www.youtube.com/@cdpabassin-rond6198',
+    ...lignesVideos,
     '',
     '## API publique temps réel (données structurées JSON)',
     `- Résumé complet (stages, location, calendrier) : ${API_PUBLIC_URL}/v1/public/summary`,

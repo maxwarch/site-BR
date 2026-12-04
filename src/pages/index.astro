@@ -2,9 +2,12 @@
 import { getCacheControlHeader, getSiteData } from '../lib/api';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, photoAttrs } from '../lib/format';
 import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
+import VideoModal from '../components/VideoModal.astro';
 
 const data = await getSiteData();
-const { adhesion, centresAeres: d, summary } = data;
+const { adhesion, centresAeres: d, summary, videos } = data;
+const presseVideos = videos.filter((v) => v.categorie === 'presse');
+const vieVideos = videos.filter((v) => v.categorie === 'vie');
 const indexable = isIndexable();
 
 Astro.response.headers.set(
@@ -609,62 +612,35 @@ const currentYear = new Date().getFullYear();
       <p>Télévision, radio, office de tourisme : les reportages consacrés au club, du plus récent au plus ancien.</p>
     </div>
     <ol class="presse" id="liste-presse" data-plie="3">
-      <li>
-        <div class="presse__corps">
-          <h3>En vadrouille sur Wéo</h3>
-          <p><span class="presse__media">Wéo</span> · <time datetime="2025-07-25">25 juillet 2025</time> — Une présentation de nos activités pour le magazine En vadrouille.</p>
-        </div>
-        <a class="lien-media" href="https://www.ultimedia.com/deliver/generic/iframe/mdtk/01049290/src/30usupz/zone/1/showtitle/1/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : En vadrouille sur Wéo (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Interview sur Wéo</h3>
-          <p><span class="presse__media">Wéo</span> · <time datetime="2022-09-02">2 septembre 2022</time> — À l'occasion de la 20<sup>e</sup> édition des 24 heures du Bassin-Rond.</p>
-        </div>
-        <a class="lien-media" href="https://www.ultimedia.com/deliver/generic/iframe/mdtk/01049290/src/qs8x0pu/zone/1/showtitle/1/" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Interview sur Wéo (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Le club mis en avant</h3>
-          <p><span class="presse__media">Office de Tourisme de la Porte du Hainaut</span> · <time datetime="2020-09-25">25 septembre 2020</time> — Une mise en avant du club par l'Office de Tourisme.</p>
-        </div>
-        <a class="lien-media" href="https://www.youtube.com/watch?v=3vxiTsOs5O8" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Le club mis en avant (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Le club sur les ondes</h3>
-          <p><span class="presse__media">France Bleu Nord</span> · <time datetime="2020-06-13">13 juin 2020</time> — Un reportage diffusé dans les informations toute la journée.</p>
-        </div>
-        <a class="lien-media" href="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F865499569" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z"/></svg>Écouter<span class="sr"> : Le club sur les ondes (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Reportage sur nos activités</h3>
-          <p><span class="presse__media">Wéo Grand Place</span> · <time datetime="2016-09-23">23 septembre 2016</time> — Les activités du club présentées par Wéo Grand Place.</p>
-        </div>
-        <a class="lien-media" href="https://www.youtube.com/watch?v=5S0BXOIoKGw" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Reportage sur nos activités (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>L'été au Bassin-Rond</h3>
-          <p><span class="presse__media">France 3 régional</span> · <time datetime="2016-08-25">25 août 2016</time> — Les activités d'été au Bassin-Rond.</p>
-        </div>
-        <a class="lien-media" href="https://www.youtube.com/watch?v=QiEFPfdVT8o" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : L'été au Bassin-Rond (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Les 24 heures et l'histoire du lieu</h3>
-          <p><span class="presse__media">France 3 régional</span> · <time datetime="2015-06-28">28 juin 2015</time> — Nos 24 heures du Bassin-Rond et l'historique du site.</p>
-        </div>
-        <a class="lien-media" href="https://www.youtube.com/watch?v=NnRI3Qjm6vo" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Les 24 heures et l'histoire du lieu (nouvel onglet)</span></a>
-      </li>
-      <li>
-        <div class="presse__corps">
-          <h3>Les scolaires sur l'eau</h3>
-          <p><span class="presse__media">Matinale de France 3 régional</span> · <time datetime="2013-06-03">3 juin 2013</time> — Les activités scolaires au Bassin-Rond.</p>
-        </div>
-        <a class="lien-media" href="https://www.youtube.com/watch?v=MMRJA-sZGOA" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Les scolaires sur l'eau (nouvel onglet)</span></a>
-      </li>
+      {presseVideos.map((v) => (
+        <li>
+          <div class="presse__corps">
+            <h3>{v.titre}</h3>
+            <p>
+              {v.media && (<><span class="presse__media">{v.media}</span> · </>)}
+              {v.date_exacte ? <time datetime={v.date_tri}>{v.date_libelle}</time> : <span>{v.date_libelle}</span>} — {v.description}
+            </p>
+          </div>
+          <a
+            class="lien-media"
+            href={v.url}
+            target="_blank"
+            rel="noopener"
+            data-video-modal
+            data-video-titre={v.titre}
+            data-video-meta={`${v.media ? `${v.media} · ` : ''}${v.date_libelle}`}
+            data-video-desc={v.description}
+            data-video-format={v.format}
+          >
+            {v.format === 'audio' ? (
+              <><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3z"/></svg>Écouter</>
+            ) : (
+              <><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo</>
+            )}
+            <span class="sr"> : {v.titre}</span>
+          </a>
+        </li>
+      ))}
     </ol>
     <button class="bouton bouton--clair voir-plus" type="button" aria-controls="liste-presse" aria-expanded="true" hidden>Voir plus de reportages</button>
 
@@ -675,30 +651,31 @@ const currentYear = new Date().getFullYear();
       <div class="vie__texte">
         <h3>La vie du club, en images</h3>
         <ul class="vie__liste" id="liste-vie" data-plie="3">
-          <li>
-            <h4>La vie de nos jeunes navigateurs</h4>
-            <p><span class="vie__quand">2019</span> — Comment nos jeunes et nouveaux navigateurs commencent au club.</p>
-            <a class="lien-media" href="https://www.bassin-rond.net/assets/uploads/2020/07/film-Estelle.mp4" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : La vie de nos jeunes navigateurs (nouvel onglet)</span></a>
-          </li>
-          <li>
-            <h4>Les 24 heures du Bassin-Rond vues du ciel</h4>
-            <p><span class="vie__quand">Filmées en 2019</span> — Tout le site et le bassin filmés depuis les airs.</p>
-            <a class="lien-media" href="https://www.youtube.com/watch?v=fjwHcRp0B1k" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Les 24 heures du Bassin-Rond vues du ciel (nouvel onglet)</span></a>
-          </li>
-          <li>
-            <h4>Accueil de nos aînés de l'EHPAD de Bouchain</h4>
-            <p><span class="vie__quand">Mai 2018</span> — Des activités récréatives proposées aux aînés.</p>
-            <a class="lien-media" href="https://www.youtube.com/watch?v=rUW8SfhBKM4" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Accueil de nos aînés de l'EHPAD de Bouchain (nouvel onglet)</span></a>
-          </li>
-          <li>
-            <h4>Entraînement de l'équipe du CDPA</h4>
-            <p><span class="vie__quand">Tous les ans</span> — Chaque année, les membres s'essaient à l'habitable en mer.</p>
-            <a class="lien-media" href="https://www.bassin-rond.net/assets/uploads/2020/07/Saison-2019.mp4" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : Entraînement de l'équipe du CDPA (nouvel onglet)</span></a>
-          </li>
+          {vieVideos.map((v) => (
+            <li>
+              <h4>{v.titre}</h4>
+              <p>
+                {v.date_exacte ? <time class="vie__quand" datetime={v.date_tri}>{v.date_libelle}</time> : <span class="vie__quand">{v.date_libelle}</span>} — {v.description}
+              </p>
+              <a
+                class="lien-media"
+                href={v.url}
+                target="_blank"
+                rel="noopener"
+                data-video-modal
+                data-video-titre={v.titre}
+                data-video-meta={v.date_libelle}
+                data-video-desc={v.description}
+                data-video-format={v.format}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Voir la vidéo<span class="sr"> : {v.titre}</span>
+              </a>
+            </li>
+          ))}
         </ul>
         <div class="vie__actions">
           <button class="bouton bouton--clair voir-plus" type="button" aria-controls="liste-vie" aria-expanded="true" hidden>Voir plus de vidéos</button>
-          <a class="bouton" href="https://www.youtube.com/user/bassinrond/playlists" target="_blank" rel="noopener">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
+          <a class="bouton" href="https://www.youtube.com/@cdpabassin-rond6198" target="_blank" rel="noopener">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
         </div>
       </div>
     </div>
@@ -738,10 +715,11 @@ const currentYear = new Date().getFullYear();
   </div>
   <ul class="pied__liens">
     <li><a href="https://www.facebook.com/bassin.rond">Facebook</a></li>
-    <li><a href="https://www.youtube.com/user/bassinrond/playlists">YouTube</a></li>
+    <li><a href="https://www.youtube.com/@cdpabassin-rond6198">YouTube</a></li>
     <li><a href="/conditions-generales-de-vente/">Conditions générales de vente</a></li>
   </ul>
   <p class="pied__legal">© {currentYear} CDPA Bassin-Rond</p>
 </footer>
+<VideoModal />
 </body>
 </html>

@@ -72,9 +72,23 @@ export interface CentresAeresData {
   livret: LivretData;
 }
 
+export interface VitrineVideo {
+  id: number;
+  categorie: 'presse' | 'vie';
+  titre: string;
+  description: string;
+  url: string;
+  media: string | null;
+  format: 'video' | 'audio';
+  date_tri: string;
+  date_libelle: string;
+  date_exacte: boolean;
+}
+
 export interface VitrinePublic {
   adhesion: AdhesionData | null;
   centres_aeres: CentresAeresData | null;
+  videos?: VitrineVideo[];
 }
 
 export interface VacanceScolaire {
@@ -138,6 +152,7 @@ export interface ClubSummary {
 export interface SiteData {
   adhesion: AdhesionData;
   centresAeres: CentresAeresData;
+  videos: VitrineVideo[];
   summary: ClubSummary | null;
   typesStage: TypeStage[];
   source: 'api' | 'fallback';
@@ -307,6 +322,7 @@ export async function getSiteData(): Promise<SiteData> {
   const value: SiteData = {
     adhesion: vitrine.adhesion,
     centresAeres: vitrine.centres_aeres,
+    videos: vitrine.videos ?? [],
     summary,
     typesStage,
     source: 'api',

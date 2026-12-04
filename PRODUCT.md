@@ -30,7 +30,7 @@ C'est un plan d'eau intérieur, calme et protégé, entouré de forêt, sur un s
 ## Operating Context
 
 - La réservation et le paiement **restent sur des outils séparés**, vers lesquels le site renvoie : `stages.bassin-rond.net` (stages de voile, panier, inscription) et `location.bassin-rond.net` (créneaux de location, paiement en ligne, confirmation par e-mail avec QR code). Le site vitrine ne les remplace pas.
-- Le club communique surtout sur Facebook (facebook.com/bassin.rond, environ 5300 abonnés) et sur YouTube (youtube.com/user/bassinrond).
+- Le club communique surtout sur Facebook (facebook.com/bassin.rond, environ 5300 abonnés) et sur YouTube (youtube.com/@cdpabassin-rond6198).
 - Saisonnalité : les stages ont lieu pendant les vacances scolaires (exemple : sessions S9 et S10 en octobre 2026, 14h–17h, 131,50 € par stagiaire, hors Passeport Voile à +14,50 €). Les locations suivent des horaires d'ouverture ; les 24 h ont lieu le premier week-end de septembre.
 - Horaires de l'accueil : du lundi au vendredi, 9h–12h et 14h–18h, toute l'année ; le samedi, 14h–18h de mars à fin juin et de septembre à fin octobre.
 - Coordonnées : CDPA Bassin-Rond, 403 rue Henri Deshays, 59111 Bouchain · 03 27 35 72 28 · directeur@bassin-rond.net.

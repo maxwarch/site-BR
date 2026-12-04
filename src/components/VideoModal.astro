@@ -1,0 +1,23 @@
+---
+// Modale vidéo/audio réutilisable appuyée sur <dialog> natif.
+---
+<dialog class="modale-video" id="modale-video" aria-labelledby="modale-video-titre">
+  <div class="modale-video__cadre">
+    <header class="modale-video__tete">
+      <div class="modale-video__titres">
+        <p class="modale-video__meta" id="modale-video-meta" hidden></p>
+        <h3 id="modale-video-titre"></h3>
+      </div>
+      <button class="modale-video__fermer" type="button" data-modale-fermer aria-label="Fermer la fenêtre">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="modale-video__scene" id="modale-video-scene"></div>
+    <footer class="modale-video__pied">
+      <p class="modale-video__desc" id="modale-video-desc"></p>
+      <a class="lien-media modale-video__externe" id="modale-video-externe" href="#" target="_blank" rel="noopener">
+        Ouvrir l'original<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span>
+      </a>
+    </footer>
+  </div>
+</dialog>

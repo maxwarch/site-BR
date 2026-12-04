@@ -247,3 +247,157 @@
     window.scrollTo({ top: arrivee, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
 })();
+
+// Modale vidéo/audio : lecture intégrée sans quitter le site
+(() => {
+  const dialog = document.getElementById('modale-video');
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  const titreEl = document.getElementById('modale-video-titre');
+  const metaEl = document.getElementById('modale-video-meta');
+  const descEl = document.getElementById('modale-video-desc');
+  const sceneEl = document.getElementById('modale-video-scene');
+  const externeEl = document.getElementById('modale-video-externe');
+  const fermerBtn = dialog.querySelector('[data-modale-fermer]');
+  let declencheur = null;
+
+  const extraireMedia = (rawUrl, format) => {
+    let u;
+    try {
+      u = new URL(rawUrl, location.href);
+    } catch {
+      return null;
+    }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    const path = u.pathname;
+
+    if (host === 'youtu.be') {
+      const id = path.slice(1).split('/')[0];
+      if (id) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`, audio: false };
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      let id = u.searchParams.get('v');
+      if (!id) {
+        const m = path.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/);
+        if (m) id = m[1];
+      }
+      if (id) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`, audio: false };
+    }
+    if (host.endsWith('ultimedia.com') && path.includes('/iframe/')) {
+      return { kind: 'iframe', src: u.href, audio: false };
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      const m = path.match(/(?:\/video)?\/(\d+)/);
+      if (m) return { kind: 'iframe', src: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, audio: false };
+    }
+    if (host === 'dailymotion.com' || host === 'dai.ly') {
+      const m = host === 'dai.ly' ? path.match(/^\/([^/?#]+)/) : path.match(/\/video\/([^_/?#]+)/);
+      if (m) return { kind: 'iframe', src: `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(m[1])}`, audio: false };
+    }
+    if (host === 'w.soundcloud.com' && path.includes('/player/')) {
+      const sc = new URL(u.href);
+      if (!sc.searchParams.has('visual')) sc.searchParams.set('visual', 'true');
+      if (!sc.searchParams.has('show_artwork')) sc.searchParams.set('show_artwork', 'true');
+      sc.searchParams.set('auto_play', 'true');
+      return { kind: 'iframe', src: sc.href, audio: true };
+    }
+    if (host === 'soundcloud.com' || host === 'm.soundcloud.com') {
+      return {
+        kind: 'iframe',
+        src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(u.href)}&visual=true&show_artwork=true&auto_play=true`,
+        audio: true,
+      };
+    }
+    if (/\.(mp4|webm|mov)(?:$|\?)/i.test(path)) {
+      return { kind: 'video', src: u.href, audio: false };
+    }
+    if (/\.(mp3|ogg|wav|m4a)(?:$|\?)/i.test(path)) {
+      return { kind: 'audio', src: u.href, audio: true };
+    }
+    return { kind: 'fallback', host, href: u.href, audio: format === 'audio' };
+  };
+
+  const ouvrir = (lien) => {
+    const href = lien.getAttribute('href');
+    if (!href) return;
+    const titre = lien.dataset.videoTitre || 'Vidéo';
+    const meta = lien.dataset.videoMeta || '';
+    const desc = lien.dataset.videoDesc || '';
+    const format = lien.dataset.videoFormat || 'video';
+
+    titreEl.textContent = titre;
+    if (meta) {
+      metaEl.textContent = meta;
+      metaEl.hidden = false;
+    } else {
+      metaEl.textContent = '';
+      metaEl.hidden = true;
+    }
+    descEl.textContent = desc;
+    externeEl.href = href;
+
+    sceneEl.className = 'modale-video__scene';
+    sceneEl.replaceChildren();
+
+    const media = extraireMedia(href, format);
+    if (!media || media.kind === 'fallback') {
+      sceneEl.classList.add('is-fallback');
+      const p = document.createElement('p');
+      p.textContent = "Ce contenu s'ouvre sur sa plateforme d'origine.";
+      const a = document.createElement('a');
+      a.className = 'bouton bouton--plein';
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = media?.host ? `Ouvrir sur ${media.host}` : 'Ouvrir le média';
+      sceneEl.append(p, a);
+    } else if (media.kind === 'iframe') {
+      if (media.audio) sceneEl.classList.add('is-audio');
+      const iframe = document.createElement('iframe');
+      iframe.src = media.src;
+      iframe.title = titre;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      sceneEl.append(iframe);
+    } else if (media.kind === 'video') {
+      const video = document.createElement('video');
+      video.src = media.src;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      sceneEl.append(video);
+    } else if (media.kind === 'audio') {
+      sceneEl.classList.add('is-audio');
+      const audio = document.createElement('audio');
+      audio.src = media.src;
+      audio.controls = true;
+      audio.autoplay = true;
+      sceneEl.append(audio);
+    }
+
+    declencheur = lien;
+    dialog.showModal();
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const lien = e.target.closest('a[data-video-modal]');
+    if (!lien || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    ouvrir(lien);
+  });
+
+  fermerBtn?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    sceneEl.replaceChildren();
+    sceneEl.className = 'modale-video__scene';
+    if (declencheur && typeof declencheur.focus === 'function') {
+      declencheur.focus();
+    }
+    declencheur = null;
+  });
+})();
