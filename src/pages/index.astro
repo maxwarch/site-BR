@@ -3,6 +3,7 @@ import { getCacheControlHeader, getSiteData } from '../lib/api';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, photoAttrs } from '../lib/format';
 import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
 import VideoModal from '../components/VideoModal.astro';
+import AlerteForm from '../components/AlerteForm.astro';
 
 const data = await getSiteData();
 const { adhesion, centresAeres: d, summary, videos } = data;
@@ -320,10 +321,13 @@ const currentYear = new Date().getFullYear();
             </script>
           </>
         ) : (
-          <>
-            <p class="live-sessions__bientot">Les prochaines dates de stages arrivent bientôt.</p>
-            <a class="bouton bouton--plein" href="https://stages.bassin-rond.net/">Voir les dates et s'inscrire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-          </>
+          <AlerteForm
+            type="stages"
+            idPrefix="alerte-stages"
+            titre="Aucun stage prévu pour le moment"
+            description="Les prochaines dates arrivent bientôt. Laissez-nous votre e-mail pour être prévenu(e) en avant-première dès l'ouverture des inscriptions."
+            mention="Aucun spam : uniquement un e-mail dès l'ouverture des inscriptions."
+          />
         )}
       </div>
       <div class="stages__photos">
@@ -449,11 +453,13 @@ const currentYear = new Date().getFullYear();
     <div class="location">
       <h2 id="location-titre">Louer un bateau, en famille ou entre amis</h2>
       <p class="location__intro">Pas besoin d'être licencié : on choisit son embarcation et son créneau en ligne, on règle, et la confirmation arrive par e-mail avec un QR code d'accès. Débutants bienvenus.</p>
-      {summary && (
+      {summary?.location_ouverte && nextLocationDate ? (
         <p class="location__statut" data-live-location-status>
-          {summary.location_ouverte && nextLocationDate
-            ? `Créneaux ouverts en ligne — prochaines disponibilités dès le ${formatShortDateFr(nextLocationDate)}.`
-            : 'Consultez le calendrier en ligne pour voir les prochains créneaux ouverts.'}
+          Créneaux ouverts en ligne — prochaines disponibilités dès le {formatShortDateFr(nextLocationDate)}.
+        </p>
+      ) : (
+        <p class="location__statut location__statut--ferme" data-live-location-status>
+          Il n'y a pas de date de location disponible en ce moment.
         </p>
       )}
       {liveSupports.length > 0 ? (
@@ -482,7 +488,16 @@ const currentYear = new Date().getFullYear();
           <li><strong>Hansa</strong><span>bateau double, adapté au handicap et facile à prendre en main</span></li>
         </ul>
       )}
-      <a class="bouton bouton--plein" href="https://location.bassin-rond.net/">Réserver une embarcation<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      {summary?.location_ouverte && nextLocationDate ? (
+        <a class="bouton bouton--plein" href="https://location.bassin-rond.net/">Réserver une embarcation<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      ) : (
+        <AlerteForm
+          type="location"
+          idPrefix="alerte-location"
+          description="Laissez-nous votre e-mail pour être prévenu(e) dès que de nouveaux créneaux seront disponibles."
+          mention="Aucun spam : uniquement un e-mail dès l'ouverture de nouveaux créneaux."
+        />
+      )}
     </div>
   </section>
 

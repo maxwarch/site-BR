@@ -401,3 +401,101 @@
     declencheur = null;
   });
 })();
+
+// Formulaires d'alerte e-mail (stages & location)
+(() => {
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const RESET_DELAY_MS = 5000;
+
+  document.querySelectorAll('[data-alerte-form]').forEach((form) => {
+    const box = form.closest('[data-alerte-box]');
+    const input = form.querySelector('input[type="email"]');
+    const btn = form.querySelector('button[type="submit"]');
+    const btnLabel = btn?.querySelector('[data-alerte-btn-label]');
+    const errEl = box?.querySelector('[data-alerte-erreur]');
+    const okEl = box?.querySelector('[data-alerte-succes]');
+    const okMsgEl = okEl?.querySelector('[data-alerte-succes-msg]');
+    const mentionEl = box?.querySelector('[data-alerte-mention]');
+    const type = form.dataset.alerteForm;
+    if (!input || !btn || !type) return;
+
+    const idleLabel = (btnLabel?.textContent || btn.textContent || 'Me prévenir').trim();
+    let resetTimer = null;
+
+    const setLabel = (txt) => {
+      if (btnLabel) btnLabel.textContent = txt;
+      else btn.textContent = txt;
+    };
+
+    const showError = (msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    };
+
+    const resetForm = () => {
+      if (resetTimer) {
+        clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+      input.value = '';
+      input.disabled = false;
+      btn.disabled = false;
+      setLabel(idleLabel);
+      if (errEl) errEl.hidden = true;
+      if (okEl) okEl.hidden = true;
+      form.hidden = false;
+      if (mentionEl) mentionEl.hidden = false;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errEl) errEl.hidden = true;
+
+      const email = input.value.trim();
+      if (!EMAIL_RE.test(email)) {
+        showError('Merci de saisir une adresse email valide.');
+        input.focus();
+        return;
+      }
+
+      input.disabled = true;
+      btn.disabled = true;
+      setLabel('Inscription…');
+
+      try {
+        const res = await fetch('/api/alertes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, email }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || "Une erreur est survenue, réessayez plus tard.");
+        }
+
+        input.disabled = false;
+        btn.disabled = false;
+        setLabel(idleLabel);
+        form.hidden = true;
+        if (mentionEl) mentionEl.hidden = true;
+        if (okEl) {
+          const msg = data.message || 'Votre adresse email est bien inscrite.';
+          if (okMsgEl) okMsgEl.textContent = msg;
+          else okEl.textContent = msg;
+          okEl.hidden = false;
+        }
+        resetTimer = window.setTimeout(resetForm, RESET_DELAY_MS);
+      } catch (err) {
+        showError(
+          err instanceof Error && err.message
+            ? err.message
+            : 'Une erreur est survenue, réessayez plus tard.'
+        );
+        input.disabled = false;
+        btn.disabled = false;
+        setLabel(idleLabel);
+      }
+    });
+  });
+})();

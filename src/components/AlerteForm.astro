@@ -1,0 +1,53 @@
+---
+interface Props {
+  type: 'location' | 'stages';
+  idPrefix: string;
+  titre?: string;
+  description: string;
+  placeholder?: string;
+  buttonLabel?: string;
+  mention?: string;
+}
+
+const {
+  type,
+  idPrefix,
+  titre,
+  description,
+  placeholder = 'votre@email.fr',
+  buttonLabel = 'Me prévenir',
+  mention,
+} = Astro.props;
+---
+
+<div class="alerte-box" data-alerte-box={type}>
+  {titre && <p class="alerte-box__titre">{titre}</p>}
+  <p class="alerte-box__desc">{description}</p>
+  <form class="alerte-box__form" data-alerte-form={type} novalidate>
+    <label class="sr-only" for={`${idPrefix}-email`}>Adresse email</label>
+    <input
+      id={`${idPrefix}-email`}
+      class="alerte-box__input"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      placeholder={placeholder}
+    />
+    <button type="submit" class="bouton bouton--plein alerte-box__btn">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span data-alerte-btn-label>{buttonLabel}</span>
+    </button>
+  </form>
+  <p class="alerte-box__erreur" data-alerte-erreur role="alert" hidden></p>
+  <div class="alerte-box__succes" data-alerte-succes role="status" hidden>
+    <span class="alerte-box__succes-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+    </span>
+    <div class="alerte-box__succes-texte">
+      <strong>C'est bien noté !</strong>
+      <span data-alerte-succes-msg></span>
+    </div>
+  </div>
+  {mention && <p class="alerte-box__mention" data-alerte-mention>{mention}</p>}
+</div>
