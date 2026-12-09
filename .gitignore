@@ -11,3 +11,4 @@ node_modules/
 dist/
 public/
 src/lib/photo-variants.json
+.local-media/
