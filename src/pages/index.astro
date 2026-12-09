@@ -1,8 +1,8 @@
 ---
 import { getCacheControlHeader, getSiteData } from '../lib/api';
-import { cmsText } from '../lib/cms';
+import { cmsPhoto, cmsText } from '../lib/cms';
 import { verifyCmsSession } from '../lib/cmsAuth';
-import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, photoAttrs } from '../lib/format';
+import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr } from '../lib/format';
 import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
 import VideoModal from '../components/VideoModal.astro';
 import AlerteForm from '../components/AlerteForm.astro';
@@ -10,7 +10,7 @@ import AlerteForm from '../components/AlerteForm.astro';
 const editSession = await verifyCmsSession(Astro.request);
 const isEditMode = editSession !== null;
 const data = await getSiteData(isEditMode);
-const { adhesion, centresAeres: d, summary, videos, content } = data;
+const { adhesion, centresAeres: d, summary, videos, flotte, content, club } = data;
 const presseVideos = videos.filter((v) => v.categorie === 'presse');
 const vieVideos = videos.filter((v) => v.categorie === 'vie');
 const indexable = isIndexable();
@@ -24,25 +24,28 @@ const assetVersion = import.meta.env.DEV
   : (import.meta.env.PUBLIC_ASSET_VERSION || process.env.PUBLIC_ASSET_VERSION || '1');
 
 const jsonLdString = JSON.stringify(buildJsonLd(data)).replace(/</g, '\\u003c');
+const cmsInitialDataJson = isEditMode
+  ? JSON.stringify({ adhesion, centresAeres: d, videos, flotte, club }).replace(/</g, '\\u003c')
+  : '';
 
-// Précalcul des attributs WebP responsive pour chaque photo
-const pHero = photoAttrs('club-voile-bassin-rond-bouchain', '100vw');
-const pPorteStages = photoAttrs('stage-voile-enfants-ponton', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw');
-const pPorteGroupes = photoAttrs('groupe-kayaks-paddles-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw');
-const pPorteLocation = photoAttrs('location-canoe-kayak-paddle-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw');
-const pPorteAdhesion = photoAttrs('adhesion-jeunes-paddle-geant-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw');
-const pLieu = photoAttrs('bassin-rond-voiliers-foret', '(max-width: 760px) 100vw, 50vw');
-const pStagesA = photoAttrs('stage-voile-enfants-ponton', '(max-width: 760px) 100vw, 50vw');
-const pStagesB = photoAttrs('stage-voile-ilca-optimist', '(max-width: 760px) 100vw, 50vw');
-const pFlotte = photoAttrs('flotte-deriveurs-bassin-rond', '(max-width: 760px) 100vw, 50vw');
-const pGroupes = photoAttrs('groupe-kayaks-paddles-bassin-rond', '(max-width: 760px) 100vw, 50vw');
-const pLocation = photoAttrs('location-canoe-kayak-paddle-bassin-rond', '100vw');
-const pAdhesion = photoAttrs('adhesion-jeunes-paddle-geant-bassin-rond', '100vw');
-const pVqA = photoAttrs('24-heures-bassin-rond-baptemes-nautiques', '(max-width: 760px) 100vw, 50vw');
-const pVqB = photoAttrs('24-heures-bassin-rond-concert', '(max-width: 760px) 100vw, 50vw');
-const pVqC = photoAttrs('24-heures-bassin-rond-ateliers-creatifs', '(max-width: 760px) 50vw, 25vw');
-const pVqD = photoAttrs('24-heures-bassin-rond-jeux-animations', '(max-width: 760px) 50vw, 25vw');
-const pVie = photoAttrs('vie-du-club-deriveurs-bassin-rond', '(max-width: 760px) 100vw, 50vw');
+// Précalcul des attributs WebP responsive (avec surcharges CMS éventuelles) pour chaque photo
+const pHero = cmsPhoto(content, 'photo.hero', 'club-voile-bassin-rond-bouchain', '100vw', 'Trois voiliers à voiles blanches et bleues sur le Bassin-Rond, sous un grand ciel de cumulus.');
+const pPorteStages = cmsPhoto(content, 'photo.porte_stages', 'stage-voile-enfants-ponton', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw', '');
+const pPorteGroupes = cmsPhoto(content, 'photo.porte_groupes', 'groupe-kayaks-paddles-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw', '');
+const pPorteLocation = cmsPhoto(content, 'photo.porte_location', 'location-canoe-kayak-paddle-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw', '');
+const pPorteAdhesion = cmsPhoto(content, 'photo.porte_adhesion', 'adhesion-jeunes-paddle-geant-bassin-rond', '(max-width: 760px) 80vw, (max-width: 1100px) 50vw, 25vw', '');
+const pLieu = cmsPhoto(content, 'photo.lieu', 'bassin-rond-voiliers-foret', '(max-width: 760px) 100vw, 50vw', 'Un Ilca et des Optimist naviguent sur le Bassin-Rond, devant une péniche et la berge boisée sous un ciel bleu.');
+const pStagesA = cmsPhoto(content, 'photo.stages_a', 'stage-voile-enfants-ponton', '(max-width: 760px) 100vw, 50vw', "Des enfants en gilet de sauvetage s'installent sur leurs bateaux au départ du ponton.");
+const pStagesB = cmsPhoto(content, 'photo.stages_b', 'stage-voile-ilca-optimist', '(max-width: 760px) 100vw, 50vw', "Un Ilca et un Optimist passent une bouée, l'eau scintille au soleil.");
+const pFlotte = cmsPhoto(content, 'photo.flotte', 'flotte-deriveurs-bassin-rond', '(max-width: 760px) 100vw, 50vw', 'Une flotte serrée de dériveurs aux voiles blanches, rouges et turquoise.');
+const pGroupes = cmsPhoto(content, 'photo.groupes', 'groupe-kayaks-paddles-bassin-rond', '(max-width: 760px) 100vw, 50vw', 'Des jeunes en kayaks et paddles devant le hangar du club, les Optimist alignés au ponton.');
+const pLocation = cmsPhoto(content, 'photo.location', 'location-canoe-kayak-paddle-bassin-rond', '100vw', 'Canoës, kayaks et paddles colorés sur le bassin, devant les péniches et les grands arbres.');
+const pAdhesion = cmsPhoto(content, 'photo.adhesion', 'adhesion-jeunes-paddle-geant-bassin-rond', '100vw', 'Des jeunes du club font une pyramide en riant sur un paddle géant, sur le Bassin-Rond.');
+const pVqA = cmsPhoto(content, 'photo.vq_a', '24-heures-bassin-rond-baptemes-nautiques', '(max-width: 760px) 100vw, 50vw', 'Un paddeur déguisé en cowboy sur le bassin, entouré de radeaux et de bateaux, lors de la dernière édition sur le thème western.');
+const pVqB = cmsPhoto(content, 'photo.vq_b', '24-heures-bassin-rond-concert', '(max-width: 760px) 100vw, 50vw', 'Le concert des 24 heures : un groupe joue sur scène devant le public, sous les arbres.');
+const pVqC = cmsPhoto(content, 'photo.vq_c', '24-heures-bassin-rond-ateliers-creatifs', '(max-width: 760px) 50vw, 25vw', 'Une petite fille et une animatrice au chapeau de cow-boy font un atelier créatif sous la tente.');
+const pVqD = cmsPhoto(content, 'photo.vq_d', '24-heures-bassin-rond-jeux-animations', '(max-width: 760px) 50vw, 25vw', 'Des enfants et leurs parents au jeu du lancer de balles, devant une structure gonflable jaune.');
+const pVie = cmsPhoto(content, 'photo.vie', 'vie-du-club-deriveurs-bassin-rond', '(max-width: 760px) 100vw, 50vw', 'Un Ilca et des dériveurs passent une bouée sur le bassin, sous un ciel de cumulus.');
 
 // Formatage intro adhésion
 const introBase = adhesion.intro.replace(/[\s.:]+$/, '');
@@ -123,9 +126,9 @@ const currentYear = new Date().getFullYear();
       <li><a href="#infos">Contact</a></li>
     </ul>
   </nav>
-  <a class="tel" href="tel:+33327357228">
+  <a class="tel" href={`tel:${club.telephone_e164}`}>
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
-    <span>03 27 35 72 28</span>
+    <span>{club.telephone_display}</span>
   </a>
 </header>
 
@@ -149,14 +152,14 @@ const currentYear = new Date().getFullYear();
 
   <section class="hero" aria-labelledby="frise-titre">
     <figure class="hero__photo">
-      <img src={pHero.src} srcset={pHero.srcset} sizes={pHero.sizes} width="1800" height="1350" alt="Trois voiliers à voiles blanches et bleues sur le Bassin-Rond, sous un grand ciel de cumulus." fetchpriority="high">
+      <img data-cms-image="photo.hero" src={pHero.src} srcset={pHero.srcset} sizes={pHero.sizes} style={pHero.objectPosition ? `object-position: ${pHero.objectPosition}` : undefined} width="1800" height="1350" alt={pHero.alt} fetchpriority="high">
     </figure>
 
     <div class="portes" role="group" aria-labelledby="frise-titre">
       <h1 class="portes__titre" id="frise-titre">Votre <em>moment</em> au CDPA Bassin-Rond</h1>
       <ol class="portes__liste">
         <li class="porte">
-          <img src={pPorteStages.src} srcset={pPorteStages.srcset} sizes={pPorteStages.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
+          <img data-cms-image="photo.porte_stages" src={pPorteStages.src} srcset={pPorteStages.srcset} sizes={pPorteStages.sizes} style={pPorteStages.objectPosition ? `object-position: ${pPorteStages.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteStages.alt}>
           <a class="porte__lien" href="#stages">
             <span class="porte__quoi" data-cms-text="hero.porte_stages.titre">{cmsText(content, 'hero.porte_stages.titre', 'Un stage pour mon enfant… ou pour moi')}</span>
             <span class="porte__qui" data-cms-text="hero.porte_stages.sous_titre">{cmsText(content, 'hero.porte_stages.sous_titre', 'Stages jeunes de 7 à 17 ans, et stages adultes')}</span>
@@ -164,14 +167,14 @@ const currentYear = new Date().getFullYear();
           <a class="porte__direct" href="https://stages.bassin-rond.net/">Voir les dates<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
-          <img src={pPorteGroupes.src} srcset={pPorteGroupes.srcset} sizes={pPorteGroupes.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
+          <img data-cms-image="photo.porte_groupes" src={pPorteGroupes.src} srcset={pPorteGroupes.srcset} sizes={pPorteGroupes.sizes} style={pPorteGroupes.objectPosition ? `object-position: ${pPorteGroupes.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteGroupes.alt}>
           <a class="porte__lien" href="#groupes">
             <span class="porte__quoi" data-cms-text="hero.porte_groupes.titre">{cmsText(content, 'hero.porte_groupes.titre', 'Venir en groupe')}</span>
             <span class="porte__qui" data-cms-text="hero.porte_groupes.sous_titre">{cmsText(content, 'hero.porte_groupes.sous_titre', 'Les formules centres aérés')}</span>
           </a>
         </li>
         <li class="porte">
-          <img src={pPorteLocation.src} srcset={pPorteLocation.srcset} sizes={pPorteLocation.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
+          <img data-cms-image="photo.porte_location" src={pPorteLocation.src} srcset={pPorteLocation.srcset} sizes={pPorteLocation.sizes} style={pPorteLocation.objectPosition ? `object-position: ${pPorteLocation.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteLocation.alt}>
           <a class="porte__lien" href="#location">
             <span class="porte__quoi" data-cms-text="hero.porte_location.titre">{cmsText(content, 'hero.porte_location.titre', 'Louer un bateau')}</span>
             <span class="porte__qui" data-cms-text="hero.porte_location.sous_titre">{cmsText(content, 'hero.porte_location.sous_titre', 'Canoë, kayak, paddle, Hansa')}</span>
@@ -179,7 +182,7 @@ const currentYear = new Date().getFullYear();
           <a class="porte__direct" href="https://location.bassin-rond.net/">Réserver un créneau<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
-          <img src={pPorteAdhesion.src} srcset={pPorteAdhesion.srcset} sizes={pPorteAdhesion.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="">
+          <img data-cms-image="photo.porte_adhesion" src={pPorteAdhesion.src} srcset={pPorteAdhesion.srcset} sizes={pPorteAdhesion.sizes} style={pPorteAdhesion.objectPosition ? `object-position: ${pPorteAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteAdhesion.alt}>
           <a class="porte__lien" href="#adhesion">
             <span class="porte__quoi" data-cms-text="hero.porte_adhesion.titre">{cmsText(content, 'hero.porte_adhesion.titre', "Naviguer toute l'année")}</span>
             <span class="porte__qui" data-cms-text="hero.porte_adhesion.sous_titre">{cmsText(content, 'hero.porte_adhesion.sous_titre', "L'adhésion au club")}</span>
@@ -192,7 +195,7 @@ const currentYear = new Date().getFullYear();
   <section class="chapitre chapitre--lieu" id="lieu" data-section aria-labelledby="lieu-titre">
     <div class="ouverture">
       <figure class="ouverture__photo grade-frais">
-        <img src={pLieu.src} srcset={pLieu.srcset} sizes={pLieu.sizes} width="2390" height="1792" loading="lazy" decoding="async" alt="Un Ilca et des Optimist naviguent sur le Bassin-Rond, devant une péniche et la berge boisée sous un ciel bleu.">
+        <img data-cms-image="photo.lieu" src={pLieu.src} srcset={pLieu.srcset} sizes={pLieu.sizes} style={pLieu.objectPosition ? `object-position: ${pLieu.objectPosition}` : undefined} width="2390" height="1792" loading="lazy" decoding="async" alt={pLieu.alt}>
       </figure>
       <div class="ouverture__texte">
         <h2 id="lieu-titre" data-cms-text="lieu.titre">{cmsText(content, 'lieu.titre', "L'eau d'abord, la forêt tout autour")}</h2>
@@ -211,7 +214,7 @@ const currentYear = new Date().getFullYear();
         <p data-cms-text="stages.p2">{cmsText(content, 'stages.p2', 'Le club propose aussi des stages pour les adultes : les sessions ouvertes sont annoncées sur le site des stages.')}</p>
         {allSessions.length > 0 ? (
           <>
-            <div class="live-sessions" data-live-stages>
+            <div class="live-sessions" data-live-stages data-cms-managed="Sessions de stage en direct — gérées par stages-agent sur Slack">
               <div class="live-sessions__head">
                 <p class="live-sessions__titre">Prochaines sessions ouvertes ({summary?.annee_saison})</p>
                 <div class="live-sessions__filtres" role="group" aria-label="Filtrer les stages">
@@ -224,7 +227,7 @@ const currentYear = new Date().getFullYear();
                     <select class="live-sessions__saison" aria-label="Saison" data-filter-saison>
                       <option value="all">Toutes les saisons</option>
                       {vacancesScolaires.map((vac) => (
-                        <option value={`${vac.debut}|${vac.fin}`}>{vac.nom || seasonLabelFromDate(vac.debut)}</option>
+                        <option value={`${vac.debut}|${vac.fin}`}>{vac.label || seasonLabelFromDate(vac.debut)}</option>
                       ))}
                     </select>
                   )}
@@ -336,35 +339,34 @@ const currentYear = new Date().getFullYear();
       </div>
       <div class="stages__photos">
         <figure class="stages__photo stages__photo--a grade-net">
-          <img src={pStagesA.src} srcset={pStagesA.srcset} sizes={pStagesA.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des enfants en gilet de sauvetage s'installent sur leurs bateaux au départ du ponton.">
+          <img data-cms-image="photo.stages_a" src={pStagesA.src} srcset={pStagesA.srcset} sizes={pStagesA.sizes} style={pStagesA.objectPosition ? `object-position: ${pStagesA.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pStagesA.alt}>
         </figure>
         <figure class="stages__photo stages__photo--b grade-net">
-          <img src={pStagesB.src} srcset={pStagesB.srcset} sizes={pStagesB.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Un Ilca et un Optimist passent une bouée, l'eau scintille au soleil.">
+          <img data-cms-image="photo.stages_b" src={pStagesB.src} srcset={pStagesB.srcset} sizes={pStagesB.sizes} style={pStagesB.objectPosition ? `object-position: ${pStagesB.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pStagesB.alt}>
         </figure>
       </div>
     </div>
 
-    <div class="flotte" aria-labelledby="flotte-titre">
+    <div class="flotte" aria-labelledby="flotte-titre" data-cms-section="flotte" data-cms-section-label="Modifier la flotte">
       <figure class="flotte__photo grade-net">
-        <img src={pFlotte.src} srcset={pFlotte.srcset} sizes={pFlotte.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Une flotte serrée de dériveurs aux voiles blanches, rouges et turquoise.">
+        <img data-cms-image="photo.flotte" src={pFlotte.src} srcset={pFlotte.srcset} sizes={pFlotte.sizes} style={pFlotte.objectPosition ? `object-position: ${pFlotte.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pFlotte.alt}>
       </figure>
       <div class="flotte__liste">
         <h3 id="flotte-titre" data-cms-text="flotte.titre">{cmsText(content, 'flotte.titre', 'Un bateau pour chaque âge')}</h3>
         <ul>
-          <li><span class="age">dès <span class="num">7</span> ans</span><strong>Optimist</strong><span data-cms-text="flotte.optimist">{cmsText(content, 'flotte.optimist', 'LE bateau pour découvrir la voile en toute sécurité.')}</span></li>
-          <li><span class="age">à deux</span><strong>Catamaran Newcat 12</strong><span data-cms-text="flotte.newcat12">{cmsText(content, 'flotte.newcat12', 'Pour les plus jeunes : à deux, plein de place, plus rigolo.')}</span></li>
-          <li><span class="age">solo ou double</span><strong>RS Quba</strong><span data-cms-text="flotte.rsquba">{cmsText(content, 'flotte.rsquba', 'Ultra polyvalent, parfait pour débuter en solo ou en double.')}</span></li>
-          <li><span class="age">dès <span class="num">11</span> ans</span><strong>Open Bic</strong><span data-cms-text="flotte.openbic">{cmsText(content, 'flotte.openbic', 'Il faut déjà avoir du niveau pour grimper cette monture.')}</span></li>
-          <li><span class="age">dès <span class="num">14</span> ans</span><strong>Ilca</strong><span data-cms-text="flotte.ilca">{cmsText(content, 'flotte.ilca', 'Vif, rapide et adaptable : des sensations assurées.')}</span></li>
-          <li><span class="age">à deux</span><strong>420</strong><span data-cms-text="flotte.420">{cmsText(content, 'flotte.420', 'À deux équipiers, pour débuter et aller jusqu’à la compétition.')}</span></li>
-          <li><span class="age">à plusieurs</span><strong>Ludic</strong><span data-cms-text="flotte.ludic">{cmsText(content, 'flotte.ludic', 'Bateau collectif, pour découvrir la voile tout en douceur.')}</span></li>
-          <li><span class="age">à deux</span><strong>Hansa</strong><span data-cms-text="flotte.hansa">{cmsText(content, 'flotte.hansa', 'Bateau double, adapté au handicap et facile à prendre en main.')}</span></li>
+          {flotte.map((bateau) => (
+            <li>
+              <span class="age">{bateau.age_label}</span>
+              <strong>{bateau.nom}</strong>
+              <span>{bateau.description}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="chapitre chapitre--groupes" id="groupes" data-section aria-labelledby="groupes-titre">
+  <section class="chapitre chapitre--groupes" id="groupes" data-section aria-labelledby="groupes-titre" data-cms-section="centres-aeres" data-cms-section-label="Modifier tarifs centres aérés & camping">
     <div class="groupes">
       <div class="groupes__tete">
         <h2 id="groupes-titre" data-cms-text="groupes.titre">{cmsText(content, 'groupes.titre', 'Venir en groupe et centres aérés')}</h2>
@@ -372,7 +374,7 @@ const currentYear = new Date().getFullYear();
         <p class="groupes__autres">Comité d'entreprise, journée d'intégration ou autre groupe ? Le club vous accueille aussi : <a href="#infos">contactez-nous</a> pour organiser votre venue.</p>
       </div>
       <figure class="groupes__photo grade-net">
-        <img src={pGroupes.src} srcset={pGroupes.srcset} sizes={pGroupes.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des jeunes en kayaks et paddles devant le hangar du club, les Optimist alignés au ponton.">
+        <img data-cms-image="photo.groupes" src={pGroupes.src} srcset={pGroupes.srcset} sizes={pGroupes.sizes} style={pGroupes.objectPosition ? `object-position: ${pGroupes.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pGroupes.alt}>
       </figure>
 
       <div class="tarif-groupes">
@@ -444,7 +446,7 @@ const currentYear = new Date().getFullYear();
 
         <div class="groupes__action">
           <a class="bouton bouton--plein" href="#infos">Demander des renseignements</a>
-          <a class="lien" href="tel:+33327357228">ou appelez le <span class="num">03 27 35 72 28</span></a>
+          <a class="lien" href={`tel:${club.telephone_e164}`}>ou appelez le <span class="num">{club.telephone_display}</span></a>
         </div>
       </div>
     </div>
@@ -452,7 +454,7 @@ const currentYear = new Date().getFullYear();
 
   <section class="chapitre chapitre--location" id="location" data-section aria-labelledby="location-titre">
     <figure class="plein grade-net">
-      <img src={pLocation.src} srcset={pLocation.srcset} sizes={pLocation.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Canoës, kayaks et paddles colorés sur le bassin, devant les péniches et les grands arbres.">
+      <img data-cms-image="photo.location" src={pLocation.src} srcset={pLocation.srcset} sizes={pLocation.sizes} style={pLocation.objectPosition ? `object-position: ${pLocation.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pLocation.alt}>
     </figure>
     <div class="location">
       <h2 id="location-titre" data-cms-text="location.titre">{cmsText(content, 'location.titre', 'Louer un bateau, en famille ou entre amis')}</h2>
@@ -467,7 +469,7 @@ const currentYear = new Date().getFullYear();
         </p>
       )}
       {liveSupports.length > 0 ? (
-        <ul class="embarcations" data-live-location>
+        <ul class="embarcations" data-live-location data-cms-managed="Supports & disponibilités en direct — gérés par location-agent sur Slack">
           {liveSupports.map((sup) => {
             const range = formatPriceRange(sup.prix_min, sup.prix_max);
             const desc = sup.description || 'réservation en ligne à la séance';
@@ -505,9 +507,9 @@ const currentYear = new Date().getFullYear();
     </div>
   </section>
 
-  <section class="chapitre chapitre--adhesion" id="adhesion" data-section aria-labelledby="adhesion-titre">
+  <section class="chapitre chapitre--adhesion" id="adhesion" data-section aria-labelledby="adhesion-titre" data-cms-section="adhesion" data-cms-section-label="Modifier tarifs adhésion">
     <figure class="plein plein--dore grade-dore">
-      <img src={pAdhesion.src} srcset={pAdhesion.srcset} sizes={pAdhesion.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des jeunes du club font une pyramide en riant sur un paddle géant, sur le Bassin-Rond.">
+      <img data-cms-image="photo.adhesion" src={pAdhesion.src} srcset={pAdhesion.srcset} sizes={pAdhesion.sizes} style={pAdhesion.objectPosition ? `object-position: ${pAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pAdhesion.alt}>
     </figure>
     <div class="adhesion">
       <h2 id="adhesion-titre" data-cms-text="adhesion.titre">{cmsText(content, 'adhesion.titre', "Adhésion et tarifs à l'année")}</h2>
@@ -601,31 +603,31 @@ const currentYear = new Date().getFullYear();
     </div>
     <div class="vq__mosaique">
       <figure class="vq__a">
-        <img src={pVqA.src} srcset={pVqA.srcset} sizes={pVqA.sizes} width="1800" height="1146" loading="lazy" decoding="async" alt="Un paddeur déguisé en cowboy sur le bassin, entouré de radeaux et de bateaux, lors de la dernière édition sur le thème western.">
+        <img data-cms-image="photo.vq_a" src={pVqA.src} srcset={pVqA.srcset} sizes={pVqA.sizes} style={pVqA.objectPosition ? `object-position: ${pVqA.objectPosition}` : undefined} width="1800" height="1146" loading="lazy" decoding="async" alt={pVqA.alt}>
         <figcaption data-cms-text="vq.fig_a">{cmsText(content, 'vq.fig_a', 'Baptêmes nautiques : la dernière édition a pris des airs de western.')}</figcaption>
       </figure>
       <figure class="vq__b">
-        <img src={pVqB.src} srcset={pVqB.srcset} sizes={pVqB.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Le concert des 24 heures : un groupe joue sur scène devant le public, sous les arbres.">
+        <img data-cms-image="photo.vq_b" src={pVqB.src} srcset={pVqB.srcset} sizes={pVqB.sizes} style={pVqB.objectPosition ? `object-position: ${pVqB.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pVqB.alt}>
         <figcaption data-cms-text="vq.fig_b">{cmsText(content, 'vq.fig_b', 'Le concert.')}</figcaption>
       </figure>
       <figure class="vq__c">
-        <img src={pVqC.src} srcset={pVqC.srcset} sizes={pVqC.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Une petite fille et une animatrice au chapeau de cow-boy font un atelier créatif sous la tente.">
+        <img data-cms-image="photo.vq_c" src={pVqC.src} srcset={pVqC.srcset} sizes={pVqC.sizes} style={pVqC.objectPosition ? `object-position: ${pVqC.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pVqC.alt}>
         <figcaption data-cms-text="vq.fig_c">{cmsText(content, 'vq.fig_c', 'Ateliers créatifs.')}</figcaption>
       </figure>
       <figure class="vq__d">
-        <img src={pVqD.src} srcset={pVqD.srcset} sizes={pVqD.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Des enfants et leurs parents au jeu du lancer de balles, devant une structure gonflable jaune.">
+        <img data-cms-image="photo.vq_d" src={pVqD.src} srcset={pVqD.srcset} sizes={pVqD.sizes} style={pVqD.objectPosition ? `object-position: ${pVqD.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pVqD.alt}>
         <figcaption data-cms-text="vq.fig_d">{cmsText(content, 'vq.fig_d', 'Jeux et animations sur la pelouse.')}</figcaption>
       </figure>
     </div>
     <ul class="vq__programme">
-      <li>Baptêmes nautiques</li>
-      <li>Concert</li>
-      <li>Jeux</li>
-      <li>Ateliers créatifs</li>
+      <li data-cms-text="vq.prog_1">{cmsText(content, 'vq.prog_1', 'Baptêmes nautiques')}</li>
+      <li data-cms-text="vq.prog_2">{cmsText(content, 'vq.prog_2', 'Concert')}</li>
+      <li data-cms-text="vq.prog_3">{cmsText(content, 'vq.prog_3', 'Jeux')}</li>
+      <li data-cms-text="vq.prog_4">{cmsText(content, 'vq.prog_4', 'Ateliers créatifs')}</li>
     </ul>
   </section>
 
-  <section class="chapitre chapitre--videos" id="videos" data-section aria-labelledby="videos-titre">
+  <section class="chapitre chapitre--videos" id="videos" data-section aria-labelledby="videos-titre" data-cms-section="videos" data-cms-section-label="Gérer les vidéos">
     <div class="videos__tete">
       <h2 id="videos-titre" data-cms-text="videos.titre">{cmsText(content, 'videos.titre', 'On parle de nous')}</h2>
       <p data-cms-text="videos.intro">{cmsText(content, 'videos.intro', 'Télévision, radio, office de tourisme : les reportages consacrés au club, du plus récent au plus ancien.')}</p>
@@ -665,7 +667,7 @@ const currentYear = new Date().getFullYear();
 
     <div class="vie">
       <figure class="vie__photo grade-net">
-        <img src={pVie.src} srcset={pVie.srcset} sizes={pVie.sizes} width="1800" height="1350" loading="lazy" decoding="async" alt="Un Ilca et des dériveurs passent une bouée sur le bassin, sous un ciel de cumulus.">
+        <img data-cms-image="photo.vie" src={pVie.src} srcset={pVie.srcset} sizes={pVie.sizes} style={pVie.objectPosition ? `object-position: ${pVie.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pVie.alt}>
       </figure>
       <div class="vie__texte">
         <h3>La vie du club, en images</h3>
@@ -694,33 +696,52 @@ const currentYear = new Date().getFullYear();
         </ul>
         <div class="vie__actions">
           <button class="bouton bouton--clair voir-plus" type="button" aria-controls="liste-vie" aria-expanded="true" hidden>Voir plus de vidéos</button>
-          <a class="bouton" href="https://www.youtube.com/@cdpabassin-rond6198" target="_blank" rel="noopener">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
+          {club.social.youtube && (
+            <a class="bouton" href={club.social.youtube} target="_blank" rel="noopener">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
+          )}
         </div>
       </div>
     </div>
   </section>
 
-  <section class="chapitre chapitre--infos" id="infos" data-section aria-labelledby="infos-titre">
+  <section class="chapitre chapitre--infos" id="infos" data-section aria-labelledby="infos-titre" data-cms-section="club" data-cms-section-label="Modifier coordonnées & horaires du club">
     <h2 id="infos-titre" data-cms-text="infos.titre">{cmsText(content, 'infos.titre', 'Venir au CDPA Bassin-Rond')}</h2>
     <div class="infos">
       <div class="infos__bloc">
         <h3 data-cms-text="infos.adresse_titre">{cmsText(content, 'infos.adresse_titre', 'Adresse')}</h3>
-        <p>CDPA Bassin-Rond<br>403 rue Henri Deshays<br>59111 Bouchain</p>
+        <p>{club.name}<br>{club.address.street_address}<br>{club.address.postal_code} {club.address.address_locality}</p>
         <p class="note" data-cms-text="infos.adresse_note">{cmsText(content, 'infos.adresse_note', 'Au centre du triangle Valenciennes, Cambrai et Douai.')}</p>
-        <a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=403+rue+Henri+Deshays+59111+Bouchain">Itinéraire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <a class="lien" href={club.google_maps_url}>Itinéraire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       </div>
       <div class="infos__bloc">
         <h3 data-cms-text="infos.accueil_titre">{cmsText(content, 'infos.accueil_titre', 'Accueil')}</h3>
         <table class="horaires">
           <tbody>
-            <tr><th scope="row">Du lundi au vendredi</th><td><span class="num">9 h – 12 h</span><br><span class="num">14 h – 18 h</span></td></tr>
-            <tr><th scope="row">Le samedi</th><td><span class="num">14 h – 18 h</span><br><small>de mars à fin juin et de septembre à fin octobre</small></td></tr>
+            {club.opening_hours_display.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                <td>
+                  {row.horaires.split('·').map((part, idx) => (
+                    <>
+                      {idx > 0 && <br />}
+                      <span class="num">{part.trim()}</span>
+                    </>
+                  ))}
+                  {row.precision && (
+                    <>
+                      <br />
+                      <small>{row.precision}</small>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
       <div class="infos__bloc">
         <h3 data-cms-text="infos.joindre_titre">{cmsText(content, 'infos.joindre_titre', 'Nous joindre')}</h3>
-        <p class="infos__contacts"><a class="lien" href="tel:+33327357228"><span class="num">03 27 35 72 28</span></a><a class="lien" href="mailto:directeur@bassin-rond.net">directeur@bassin-rond.net</a></p>
+        <p class="infos__contacts"><a class="lien" href={`tel:${club.telephone_e164}`}><span class="num">{club.telephone_display}</span></a><a class="lien" href={`mailto:${club.email}`}>{club.email}</a></p>
         <p class="note" data-cms-text="infos.joindre_note">{cmsText(content, 'infos.joindre_note', 'Nous ne gérons ni le port ni la pêche.')}</p>
       </div>
     </div>
@@ -729,19 +750,21 @@ const currentYear = new Date().getFullYear();
 
 <footer class="pied">
   <div class="pied__marque">
-    <img src="/images/logo/BR-logo.png" width="347" height="239" alt="Le CDPA Bassin-Rond">
+    <img src="/images/logo/BR-logo.png" width="347" height="239" alt={`Le ${club.name}`}>
     <p data-cms-text="pied.accroche">{cmsText(content, 'pied.accroche', 'Un club de voile unique, à Bouchain.')}</p>
   </div>
   <ul class="pied__liens">
-    <li><a href="https://www.facebook.com/bassin.rond">Facebook</a></li>
-    <li><a href="https://www.youtube.com/@cdpabassin-rond6198">YouTube</a></li>
-    <li><a href="/conditions-generales-de-vente/">Conditions générales de vente</a></li>
+    {club.social.facebook && <li><a href={club.social.facebook}>Facebook</a></li>}
+    {club.social.youtube && <li><a href={club.social.youtube}>YouTube</a></li>}
+    {club.social.instagram && <li><a href={club.social.instagram}>Instagram</a></li>}
+    <li><a href={club.cgv_url}>Conditions générales de vente</a></li>
   </ul>
-  <p class="pied__legal">© {currentYear} CDPA Bassin-Rond</p>
+  <p class="pied__legal">© {currentYear} {club.name}</p>
 </footer>
 <VideoModal />
 {isEditMode && (
   <>
+    <script id="cms-initial-data" type="application/json" set:html={cmsInitialDataJson} />
     <link rel="stylesheet" href={`/cms/editor.css?v=${assetVersion}`} />
     <script src={`/cms/editor.js?v=${assetVersion}`} defer></script>
   </>
