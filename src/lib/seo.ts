@@ -1,4 +1,5 @@
 import { optionalEnv, type SiteData } from './api';
+import { cmsText } from './cms';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr } from './format';
 
 export const SITE_URL = 'https://www.bassin-rond.net';
@@ -74,7 +75,23 @@ export function buildSitemapXml(): string {
 }
 
 export function buildJsonLd(data: SiteData): Record<string, unknown> {
-  const { adhesion, centresAeres: d, summary } = data;
+  const { adhesion, centresAeres: d, summary, club, content } = data;
+  const sameAs = [club.social.facebook, club.social.youtube, club.social.instagram].filter(
+    (url): url is string => Boolean(url),
+  );
+  const currentYear = new Date().getFullYear();
+  const openingHoursSpecification = club.opening_hours.map((entry) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: entry.days.length === 1 ? entry.days[0] : entry.days,
+    opens: entry.opens,
+    closes: entry.closes,
+    ...(entry.valid_from && entry.valid_through
+      ? {
+          validFrom: `${currentYear}-${entry.valid_from}`,
+          validThrough: `${currentYear}-${entry.valid_through}`,
+        }
+      : {}),
+  }));
 
   const offersAdhesion: Record<string, unknown>[] = adhesion.formules.map((f) => ({
     '@type': 'Offer',
@@ -182,70 +199,63 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
-        name: 'CDPA Bassin-Rond',
+        name: club.name,
         inLanguage: 'fr',
       },
       {
         '@type': 'SportsActivityLocation',
         '@id': `${SITE_URL}/#club`,
-        name: 'CDPA Bassin-Rond',
-        description:
+        name: club.name,
+        description: cmsText(
+          content,
+          'lieu.p1',
           "Association et école de voile sur le plan d'eau intérieur du Bassin-Rond à Bouchain : stages de voile jeunes et adultes, location de canoë, kayak, paddle et Hansa, adhésion à l'année, formules centres aérés et les 24 heures du Bassin-Rond.",
+        ),
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/images/logo/BR-logo.png`,
         image: `${SITE_URL}/images/photos/club-voile-bassin-rond-bouchain-1200.webp`,
-        telephone: '+33327357228',
-        email: 'directeur@bassin-rond.net',
+        telephone: club.telephone_e164,
+        email: club.email,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '403 rue Henri Deshays',
-          postalCode: '59111',
-          addressLocality: 'Bouchain',
-          addressCountry: 'FR',
+          streetAddress: club.address.street_address,
+          postalCode: club.address.postal_code,
+          addressLocality: club.address.address_locality,
+          addressRegion: club.address.address_region,
+          addressCountry: club.address.address_country,
         },
-        areaServed: ['Bouchain', 'Valenciennes', 'Cambrai', 'Douai', 'Denain', 'Nord'],
-        openingHoursSpecification: [
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '09:00',
-            closes: '12:00',
-          },
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '14:00',
-            closes: '18:00',
-          },
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: 'Saturday',
-            opens: '14:00',
-            closes: '18:00',
-          },
-        ],
-        sameAs: [
-          'https://www.facebook.com/bassin.rond',
-          'https://www.youtube.com/@cdpabassin-rond6198',
-        ],
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: club.geo.latitude,
+          longitude: club.geo.longitude,
+        },
+        areaServed: club.area_served,
+        openingHoursSpecification,
+        sameAs,
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: 'Activités, stages et tarifs du CDPA Bassin-Rond',
+          name: `Activités, stages et tarifs du ${club.name}`,
           itemListElement: [
             ...offersAdhesion,
             ...offersGroupes,
             {
               '@type': 'Service',
-              name: 'Stages de voile jeunes (7 à 17 ans) et adultes',
-              description:
+              name: cmsText(content, 'stages.titre', 'Stages de voile jeunes (7 à 17 ans) et adultes'),
+              description: cmsText(
+                content,
+                'stages.p1',
                 "Stages à la semaine pendant les vacances scolaires (14 h – 17 h), encadrés par des moniteurs diplômés d'État.",
+              ),
               url: 'https://stages.bassin-rond.net/',
             },
             {
               '@type': 'Service',
-              name: 'Location de canoë, kayak, paddle et voilier Hansa',
-              description:
+              name: cmsText(content, 'location.titre', 'Location de canoë, kayak, paddle et voilier Hansa'),
+              description: cmsText(
+                content,
+                'location.intro',
                 "Location d'embarcations en ligne sans licence requise : canoë, kayak, paddle, paddle géant et Hansa.",
+              ),
               url: 'https://location.bassin-rond.net/',
             },
             ...offersLocation,
@@ -255,9 +265,12 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
       {
         '@type': 'Event',
         '@id': `${SITE_URL}/#24-heures-du-bassin-rond`,
-        name: 'Les 24 heures du Bassin-Rond',
-        description:
+        name: cmsText(content, 'vq.titre', 'Les 24 heures du Bassin-Rond'),
+        description: cmsText(
+          content,
+          'vq.intro',
           'Manifestation sportive et culturelle annuelle le premier week-end de septembre à Bouchain, réunissant plus de 5 000 personnes : baptêmes nautiques, concert, jeux et ateliers créatifs. Ouverte à tous, adhérent ou non.',
+        ),
         url: `${SITE_URL}/#les-24-heures-du-bassin-rond`,
         image: `${SITE_URL}/images/photos/24-heures-bassin-rond-baptemes-nautiques-1200.webp`,
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -330,22 +343,24 @@ export function buildLlmsTxt(data: SiteData): string {
     return `- **${v.titre}** (${mediaPrefix}${v.date_libelle}) : ${v.description} — [Voir](${v.url})`;
   });
 
+  const { club, content } = data;
+
   return [
-    '# CDPA Bassin-Rond',
+    `# ${club.name}`,
     '',
-    `> Club et école de voile associative à Bouchain (Nord, France), sur le plan d'eau intérieur du Bassin-Rond (${adhesion.licencies} licenciés, ${adhesion.labels_federaux} labels fédéraux). Note : le club ne propose pas de planche à voile.`,
+    `> Club et école de voile associative à ${club.address.address_locality} (Nord, France), sur le plan d'eau intérieur du Bassin-Rond (${adhesion.licencies} licenciés, ${adhesion.labels_federaux} labels fédéraux). Note : le club ne propose pas de planche à voile.`,
     '',
     '## Coordonnées & accueil',
-    '- Adresse : 403 rue Henri Deshays, 59111 Bouchain, France',
-    '- Téléphone : +33 3 27 35 72 28 (03 27 35 72 28)',
-    '- E-mail : directeur@bassin-rond.net',
-    '- Horaires : lundi au vendredi 9 h – 12 h et 14 h – 18 h ; samedi 14 h – 18 h de mars à fin juin et de septembre à fin octobre.',
-    '- Note : le club ne gère ni le port ni la pêche.',
+    `- Adresse : ${club.address.street_address}, ${club.address.postal_code} ${club.address.address_locality}, France`,
+    `- Téléphone : ${club.telephone_e164} (${club.telephone_display})`,
+    `- E-mail : ${club.email}`,
+    `- Horaires : ${club.opening_hours_text}`,
+    `- Note : ${cmsText(content, 'infos.joindre_note', 'Le club ne gère ni le port ni la pêche.')}`,
     '',
     '## Réservations en ligne (sous-domaines dédiés)',
-    "- [Stages de voile jeunes (7 à 17 ans) et adultes](https://stages.bassin-rond.net/) : vacances scolaires, 14 h – 17 h, moniteurs diplômés d'État.",
+    `- [Stages de voile jeunes (7 à 17 ans) et adultes](https://stages.bassin-rond.net/) : ${cmsText(content, 'stages.p1', "vacances scolaires, 14 h – 17 h, moniteurs diplômés d'État.")}`,
     ...lignesStagesLive,
-    "- [Location d'embarcations](https://location.bassin-rond.net/) : canoë, kayak, paddle, paddle géant et voilier Hansa (sans licence requise).",
+    `- [Location d'embarcations](https://location.bassin-rond.net/) : ${cmsText(content, 'location.intro', 'canoë, kayak, paddle, paddle géant et voilier Hansa (sans licence requise).')}`,
     ...lignesLocationLive,
     '',
     `## Adhésion annuelle (${SITE_URL}/#adhesion)`,
@@ -358,15 +373,16 @@ export function buildLlmsTxt(data: SiteData): string {
     `- **Livret de certification FFVoile** : ${euros(d.livret.prix)} le livret (${euros(d.livret.prise_en_charge_club)} pris en charge par le club, reste à charge ${euros(d.livret.reste_a_charge)}).`,
     "- Comités d'entreprise, journées d'intégration et autres groupes : sur contact.",
     '',
-    `## Événement annuel : Les 24 heures du Bassin-Rond (${SITE_URL}/#les-24-heures-du-bassin-rond)`,
-    '- Premier week-end de septembre, ouvert à tous (adhérent ou non), plus de 5 000 visiteurs : baptêmes nautiques, concert, jeux et ateliers créatifs.',
+    `## Événement annuel : ${cmsText(content, 'vq.titre', 'Les 24 heures du Bassin-Rond')} (${SITE_URL}/#les-24-heures-du-bassin-rond)`,
+    `- ${cmsText(content, 'vq.intro', 'Premier week-end de septembre, ouvert à tous (adhérent ou non), plus de 5 000 visiteurs : baptêmes nautiques, concert, jeux et ateliers créatifs.')}`,
     '',
     `## Vidéos et reportages (${SITE_URL}/#videos)`,
-    '- Chaîne YouTube officielle : https://www.youtube.com/@cdpabassin-rond6198',
+    ...(club.social.youtube ? [`- Chaîne YouTube officielle : ${club.social.youtube}`] : []),
     ...lignesVideos,
     '',
     '## API publique temps réel (données structurées JSON)',
-    `- Résumé complet (stages, location, calendrier) : ${API_PUBLIC_URL}/v1/public/summary`,
+    `- Résumé complet (stages, location, calendrier, club) : ${API_PUBLIC_URL}/v1/public/summary`,
+    `- Profil du club (coordonnées, horaires, réseaux) : ${API_PUBLIC_URL}/v1/public/shared/club`,
     `- Tarifs vitrine (adhésion, centres aérés) : ${API_PUBLIC_URL}/v1/public/vitrine`,
     `- Sessions de stages : ${API_PUBLIC_URL}/v1/public/stages`,
     `- Supports & créneaux de location : ${API_PUBLIC_URL}/v1/public/location`,
