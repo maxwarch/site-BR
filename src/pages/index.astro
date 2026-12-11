@@ -26,7 +26,14 @@ const assetVersion = import.meta.env.DEV
 
 const jsonLdString = JSON.stringify(buildJsonLd(data)).replace(/</g, '\\u003c');
 const cmsInitialDataJson = isEditMode
-  ? JSON.stringify({ adhesion, centresAeres: d, videos, flotte, club }).replace(/</g, '\\u003c')
+  ? JSON.stringify({
+      adhesion,
+      centresAeres: d,
+      videos,
+      flotte,
+      club,
+      sessionExpiresAt: editSession.expires_at,
+    }).replace(/</g, '\\u003c')
   : '';
 
 // Précalcul des attributs WebP responsive (avec surcharges CMS éventuelles) pour chaque photo

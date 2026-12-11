@@ -144,6 +144,26 @@ body[data-cms-edit="true"] [data-cms-managed] {
   margin-right: 4px;
 }
 
+.cms-bar__timer {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cms-bar__timer--warn {
+  background: #92400e;
+  color: #fef3c7;
+}
+
+.cms-bar__timer--expired {
+  background: #991b1b;
+  color: #fee2e2;
+}
+
 .cms-btn {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.2);

@@ -41,6 +41,7 @@
   bar.className = 'cms-bar cms-ui';
   bar.innerHTML = `
     <span class="cms-bar__status" data-cms-status>Mode édition</span>
+    <span class="cms-bar__timer" data-cms-timer hidden></span>
     <button type="button" class="cms-btn cms-btn--primary" data-cms-publish disabled>Publier</button>
     <button type="button" class="cms-btn" data-cms-cancel disabled>Annuler</button>
     <button type="button" class="cms-btn" data-cms-blocks-menu>Blocs structurés</button>
@@ -50,11 +51,40 @@
   document.body.appendChild(bar);
 
   const statusEl = bar.querySelector('[data-cms-status]');
+  const timerEl = bar.querySelector('[data-cms-timer]');
   const publishBtn = bar.querySelector('[data-cms-publish]');
   const cancelBtn = bar.querySelector('[data-cms-cancel]');
   const blocksMenuBtn = bar.querySelector('[data-cms-blocks-menu]');
   const historyBtn = bar.querySelector('[data-cms-history]');
   const logoutBtn = bar.querySelector('[data-cms-logout]');
+
+  const expiresAtMs = initialData.sessionExpiresAt ? Date.parse(initialData.sessionExpiresAt) : NaN;
+  if (Number.isFinite(expiresAtMs) && timerEl) {
+    const endTimeStr = new Date(expiresAtMs).toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    let timerId = 0;
+    const updateTimer = () => {
+      const remainingMs = expiresAtMs - Date.now();
+      timerEl.hidden = false;
+      if (remainingMs <= 0) {
+        timerEl.textContent = `Session expirée (${endTimeStr}) — relancez /editer`;
+        timerEl.classList.remove('cms-bar__timer--warn');
+        timerEl.classList.add('cms-bar__timer--expired');
+        if (timerId) window.clearInterval(timerId);
+        return;
+      }
+      const totalSec = Math.ceil(remainingMs / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = String(totalSec % 60).padStart(2, '0');
+      timerEl.textContent = `Fin ${endTimeStr} (${mins}:${secs})`;
+      timerEl.classList.toggle('cms-bar__timer--warn', remainingMs <= 5 * 60 * 1000);
+      timerEl.classList.remove('cms-bar__timer--expired');
+    };
+    updateTimer();
+    timerId = window.setInterval(updateTimer, 1000);
+  }
 
   function dirtyCount() {
     return pending.size + resetKeys.size;

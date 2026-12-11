@@ -116,7 +116,7 @@ function isHttpsRequest(request: Request): boolean {
 
 export function buildSessionCookie(secret: string, request: Request): string {
   const secure = isHttpsRequest(request) ? '; Secure' : '';
-  return `${CMS_COOKIE_NAME}=${encodeURIComponent(secret)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=7200${secure}`;
+  return `${CMS_COOKIE_NAME}=${encodeURIComponent(secret)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800${secure}`;
 }
 
 export function buildClearCookie(request: Request): string {
