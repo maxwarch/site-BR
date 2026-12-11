@@ -99,7 +99,7 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
     price: String(f.total),
     priceCurrency: 'EUR',
     description: `Cotisation (${euros(f.cotisation)}) + licence (${euros(f.licence)}) + forfait séances (${euros(f.forfait_seances)})${f.prix_seance ? `, soit ${euros(f.prix_seance)} la séance` : ''}. Supports : ${f.supports.join(', ')}.`,
-    url: `${SITE_URL}/#adhesion`,
+    url: `${SITE_URL}/#adhesion-club`,
   }));
 
   if (adhesion.famille) {
@@ -108,7 +108,7 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
       '@type': 'Offer',
       name: `Adhésion annuelle ${fam.nom}`,
       description: `${fam.condition} : cotisation famille ${euros(fam.cotisation)}, licence adulte ${euros(fam.licence_adulte)}, licence jeune ${euros(fam.licence_jeune)}, forfait séances ${euros(fam.forfait_seances_base)} (${fam.forfait_seances_precision}), personne supplémentaire ${euros(fam.forfait_seances_supplementaire)}.`,
-      url: `${SITE_URL}/#adhesion`,
+      url: `${SITE_URL}/#adhesion-club`,
     });
   }
 
@@ -363,7 +363,7 @@ export function buildLlmsTxt(data: SiteData): string {
     `- [Location d'embarcations](https://location.bassin-rond.net/) : ${cmsText(content, 'location.intro', 'canoë, kayak, paddle, paddle géant et voilier Hansa (sans licence requise).')}`,
     ...lignesLocationLive,
     '',
-    `## Adhésion annuelle (${SITE_URL}/#adhesion)`,
+    `## Adhésion annuelle (${SITE_URL}/#adhesion-club)`,
     ...lignesAdhesion,
     '',
     `## Groupes et centres aérés (${SITE_URL}/#groupes)`,

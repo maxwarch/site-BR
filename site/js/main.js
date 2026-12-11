@@ -33,7 +33,7 @@
     stages: '#e6f2f8',
     groupes: '#e1efe3',
     location: '#d6ecf6',
-    adhesion: '#ffe6a0',
+    'adhesion-club': '#ffe6a0',
     'les-24-heures-du-bassin-rond': '#cfe8f7',
     videos: '#e4eef8',
     infos: '#e9f1f4',

@@ -121,7 +121,7 @@ const currentYear = new Date().getFullYear();
       <li><a href="#stages">Stages</a></li>
       <li><a href="#groupes">Groupes</a></li>
       <li><a href="#location">Location</a></li>
-      <li><a href="#adhesion">Adhésion</a></li>
+      <li><a href="#adhesion-club">Adhésion</a></li>
       <li><a href="#les-24-heures-du-bassin-rond">Les 24 h</a></li>
       <li><a href="#videos">Vidéos</a></li>
       <li><a href="#infos">Contact</a></li>
@@ -139,7 +139,7 @@ const currentYear = new Date().getFullYear();
     <li><a href="#stages" data-rail><span>Stages</span></a></li>
     <li><a href="#groupes" data-rail><span>Groupes</span></a></li>
     <li><a href="#location" data-rail><span>Location</span></a></li>
-    <li><a href="#adhesion" data-rail><span>Adhésion</span></a></li>
+    <li><a href="#adhesion-club" data-rail><span>Adhésion</span></a></li>
     <li><a href="#les-24-heures-du-bassin-rond" data-rail><span>Les 24 h</span></a></li>
     <li><a href="#videos" data-rail><span>Vidéos</span></a></li>
     <li><a href="#infos" data-rail><span>Infos</span></a></li>
@@ -184,7 +184,7 @@ const currentYear = new Date().getFullYear();
         </li>
         <li class="porte">
           <img data-cms-image="photo.porte_adhesion" src={pPorteAdhesion.src} srcset={pPorteAdhesion.srcset} sizes={pPorteAdhesion.sizes} style={pPorteAdhesion.objectPosition ? `object-position: ${pPorteAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteAdhesion.alt}>
-          <a class="porte__lien" href="#adhesion">
+          <a class="porte__lien" href="#adhesion-club">
             <span class="porte__quoi" data-cms-text="hero.porte_adhesion.titre">{cmsText(content, 'hero.porte_adhesion.titre', "Naviguer toute l'année")}</span>
             <span class="porte__qui" data-cms-text="hero.porte_adhesion.sous_titre">{cmsText(content, 'hero.porte_adhesion.sous_titre', "L'adhésion au club")}</span>
           </a>
@@ -450,7 +450,7 @@ const currentYear = new Date().getFullYear();
     </div>
   </section>
 
-  <section class="chapitre chapitre--adhesion" id="adhesion" data-section aria-labelledby="adhesion-titre" data-cms-section="adhesion" data-cms-section-label="Modifier tarifs adhésion">
+  <section class="chapitre chapitre--adhesion" id="adhesion-club" data-section aria-labelledby="adhesion-titre" data-cms-section="adhesion" data-cms-section-label="Modifier tarifs adhésion">
     <figure class="plein plein--dore grade-dore">
       <img data-cms-image="photo.adhesion" src={pAdhesion.src} srcset={pAdhesion.srcset} sizes={pAdhesion.sizes} style={pAdhesion.objectPosition ? `object-position: ${pAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pAdhesion.alt}>
     </figure>
