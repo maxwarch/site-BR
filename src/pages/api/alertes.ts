@@ -18,13 +18,18 @@ type AlerteType = keyof typeof SUCCESS_MESSAGES;
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 }
 
-export const POST: APIRoute = async ({ request }) => {
-  if (!rateLimit(`alertes:${clientIp(request)}`, 5, 60_000)) {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (!rateLimit(`alertes:${clientIp(request, clientAddress)}`, 5, 60_000)) {
     return json({ error: 'Trop de requêtes, réessayez dans un instant.' }, 429);
+  }
+
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
+    return json({ error: 'Requête trop volumineuse.' }, 413);
   }
 
   let body: { email?: unknown; type?: unknown };

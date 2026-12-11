@@ -1,5 +1,5 @@
 import { invalidateSiteDataCache } from './api';
-import { getApiConfig, isSameOrigin, verifyCmsSession } from './cmsAuth';
+import { getApiConfig, isSameOrigin, verifyCmsSession, type CmsSession } from './cmsAuth';
 
 export function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -8,26 +8,46 @@ export function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
+export type CmsAuthResult =
+  | { ok: true; session: CmsSession; cfg: { apiBase: string; token: string } }
+  | { ok: false; response: Response };
+
+export async function requireCmsAuth(request: Request): Promise<CmsAuthResult> {
+  if (!isSameOrigin(request)) {
+    return { ok: false, response: jsonResponse({ error: 'Origine non autorisée.' }, 403) };
+  }
+  const session = await verifyCmsSession(request);
+  if (!session) {
+    return {
+      ok: false,
+      response: jsonResponse({ error: 'Session d’édition expirée. Relancez /editer dans Slack.' }, 401),
+    };
+  }
+  const cfg = getApiConfig();
+  if (!cfg) {
+    return { ok: false, response: jsonResponse({ error: 'API non configurée.' }, 500) };
+  }
+  return { ok: true, session, cfg };
+}
+
 export async function proxyCmsMutation(
   request: Request,
   upstreamPath: string,
   method: 'PUT' | 'POST' | 'PATCH' | 'DELETE',
   payload?: unknown,
 ): Promise<Response> {
-  if (!isSameOrigin(request)) {
-    return jsonResponse({ error: 'Origine non autorisée.' }, 403);
-  }
+  const auth = await requireCmsAuth(request);
+  if (!auth.ok) return auth.response;
 
-  const session = await verifyCmsSession(request);
-  if (!session) {
-    return jsonResponse({ error: 'Session d’édition expirée. Relancez /editer dans Slack.' }, 401);
-  }
+  return forwardCmsMutation(auth.cfg, upstreamPath, method, payload);
+}
 
-  const cfg = getApiConfig();
-  if (!cfg) {
-    return jsonResponse({ error: 'API non configurée.' }, 500);
-  }
-
+export async function forwardCmsMutation(
+  cfg: { apiBase: string; token: string },
+  upstreamPath: string,
+  method: 'PUT' | 'POST' | 'PATCH' | 'DELETE',
+  payload?: unknown,
+): Promise<Response> {
   try {
     const res = await fetch(`${cfg.apiBase}${upstreamPath}`, {
       method,
@@ -40,12 +60,17 @@ export async function proxyCmsMutation(
     });
 
     if (!res.ok) {
+      if (res.status >= 500) {
+        return jsonResponse({ error: 'Erreur lors de la sauvegarde.' }, 502);
+      }
       const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
       const detail =
         typeof err.detail === 'string'
           ? err.detail
           : Array.isArray(err.detail)
-            ? err.detail.map((e: { msg?: string; loc?: unknown[] }) => `${(e.loc ?? []).join('.')}: ${e.msg ?? ''}`).join(' ; ')
+            ? err.detail
+                .map((e: { msg?: string; loc?: unknown[] }) => `${(e.loc ?? []).join('.')}: ${e.msg ?? ''}`)
+                .join(' ; ')
             : 'Erreur lors de la sauvegarde.';
       return jsonResponse({ error: detail }, res.status >= 400 && res.status < 500 ? res.status : 502);
     }
@@ -59,4 +84,17 @@ export async function proxyCmsMutation(
   } catch {
     return jsonResponse({ error: 'Erreur réseau lors de la sauvegarde.' }, 502);
   }
+}
+
+export async function proxyJsonPutRequest(request: Request, upstreamPath: string): Promise<Response> {
+  const auth = await requireCmsAuth(request);
+  if (!auth.ok) return auth.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Corps JSON invalide.' }, 400);
+  }
+  return forwardCmsMutation(auth.cfg, upstreamPath, 'PUT', body);
 }

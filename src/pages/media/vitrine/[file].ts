@@ -1,16 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { APIRoute } from 'astro';
-import { optionalEnv } from '../../../lib/api';
+import { getMediaDir } from '../../../lib/mediaDir';
 
 export const prerender = false;
 
-const MEDIA_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-\d{3,4}\.webp$/;
-
-function getMediaDir(): string {
-  const configured = optionalEnv('VITRINE_MEDIA_DIR');
-  return configured ? path.resolve(configured) : path.resolve(process.cwd(), '.local-media');
-}
+const MEDIA_FILE_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-\d{1,4}\.webp$/;
 
 export const GET: APIRoute = async ({ params }) => {
   const filename = params.file ?? '';

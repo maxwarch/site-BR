@@ -745,7 +745,7 @@
         const form = document.createElement('div');
         form.className = 'cms-card';
         form.innerHTML = `
-          <div class="cms-card__head">${isNew ? 'Nouvelle vidéo' : `Modifier #${editing.id}`}</div>
+          <div class="cms-card__head">${isNew ? 'Nouvelle vidéo' : `Modifier #${esc(editing.id)}`}</div>
           <div class="cms-grid">
             <label class="cms-field">Catégorie
               <select data-v="categorie">

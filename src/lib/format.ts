@@ -67,6 +67,27 @@ export function formatShortDateFr(iso: string): string {
   }).format(d);
 }
 
+export function safeHttpUrl(
+  raw: string | null | undefined,
+  options: { allowRelative?: boolean } = {},
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim();
+  if (!cleaned || /[\s\u0000-\u001F\u007F]/.test(cleaned)) return null;
+  if (options.allowRelative && cleaned.startsWith('/') && !cleaned.startsWith('//')) {
+    return cleaned;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function photoAttrs(base: string, sizes: string): { src: string; srcset: string; sizes: string } {
   const list = variantsMap[base];
   if (!list || list.length === 0) {

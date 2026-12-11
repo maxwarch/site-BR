@@ -283,7 +283,7 @@
       }
       if (id) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`, audio: false };
     }
-    if (host.endsWith('ultimedia.com') && path.includes('/iframe/')) {
+    if ((host === 'ultimedia.com' || host.endsWith('.ultimedia.com')) && path.includes('/iframe/')) {
       return { kind: 'iframe', src: u.href, audio: false };
     }
     if (host === 'vimeo.com' || host === 'player.vimeo.com') {
@@ -334,33 +334,46 @@
       metaEl.hidden = true;
     }
     descEl.textContent = desc;
-    externeEl.href = href;
 
     sceneEl.className = 'modale-video__scene';
     sceneEl.replaceChildren();
 
     const media = extraireMedia(href, format);
-    if (!media || media.kind === 'fallback') {
+    if (!media) {
+      externeEl.hidden = true;
+      externeEl.removeAttribute('href');
+      sceneEl.classList.add('is-fallback');
+      const p = document.createElement('p');
+      p.textContent = 'Lien média invalide ou non pris en charge.';
+      sceneEl.append(p);
+    } else if (media.kind === 'fallback') {
+      externeEl.hidden = false;
+      externeEl.href = media.href;
       sceneEl.classList.add('is-fallback');
       const p = document.createElement('p');
       p.textContent = "Ce contenu s'ouvre sur sa plateforme d'origine.";
       const a = document.createElement('a');
       a.className = 'bouton bouton--plein';
-      a.href = href;
+      a.href = media.href;
       a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = media?.host ? `Ouvrir sur ${media.host}` : 'Ouvrir le média';
+      a.rel = 'noopener noreferrer';
+      a.textContent = media.host ? `Ouvrir sur ${media.host}` : 'Ouvrir le média';
       sceneEl.append(p, a);
     } else if (media.kind === 'iframe') {
+      externeEl.hidden = false;
+      externeEl.href = media.src;
       if (media.audio) sceneEl.classList.add('is-audio');
       const iframe = document.createElement('iframe');
       iframe.src = media.src;
       iframe.title = titre;
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.sandbox = 'allow-scripts allow-same-origin allow-presentation allow-popups';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       sceneEl.append(iframe);
     } else if (media.kind === 'video') {
+      externeEl.hidden = false;
+      externeEl.href = media.src;
       const video = document.createElement('video');
       video.src = media.src;
       video.controls = true;
@@ -497,5 +510,62 @@
         setLabel(idleLabel);
       }
     });
+  });
+})();
+
+(() => {
+  document.querySelectorAll('[data-live-stages]').forEach((root) => {
+    const list = root.querySelector('.live-sessions__liste');
+    const items = Array.from(root.querySelectorAll('.live-sessions__liste > li'));
+    const publicBtns = root.querySelectorAll('[data-filter-public]');
+    const saisonSelect = root.querySelector('[data-filter-saison]');
+    if (!list) return;
+    let currentPublic = 'all';
+    let currentSaison = 'all';
+    let emptyMsg = null;
+
+    const apply = () => {
+      let shown = 0;
+      items.forEach((li) => {
+        const matchPublic = currentPublic === 'all' || li.dataset.public === currentPublic;
+        let matchSaison = true;
+        if (currentSaison !== 'all') {
+          const [sDebut, sFin] = currentSaison.split('|');
+          const d = li.dataset.debut || '';
+          const f = li.dataset.fin || '';
+          matchSaison = d <= sFin && f >= sDebut;
+        }
+        const visible = matchPublic && matchSaison && shown < 4;
+        li.classList.toggle('is-filtered-out', !visible);
+        if (visible) shown += 1;
+      });
+      if (shown === 0) {
+        if (!emptyMsg) {
+          emptyMsg = document.createElement('p');
+          emptyMsg.className = 'live-sessions__vide';
+          emptyMsg.textContent = 'Aucune session ouverte pour cette sélection.';
+          list.after(emptyMsg);
+        }
+        emptyMsg.hidden = false;
+      } else if (emptyMsg) {
+        emptyMsg.hidden = true;
+      }
+    };
+
+    apply();
+
+    publicBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPublic = btn.dataset.filterPublic || 'all';
+        publicBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        apply();
+      });
+    });
+    if (saisonSelect) {
+      saisonSelect.addEventListener('change', () => {
+        currentSaison = saisonSelect.value;
+        apply();
+      });
+    }
   });
 })();

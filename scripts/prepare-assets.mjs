@@ -59,7 +59,6 @@ async function photos() {
       const info = await sharp(fichier)
         .resize({ width: l })
         .webp({ quality: QUALITE_WEBP, effort: 6 })
-        .keepMetadata()
         .toFile(path.join(sortie, out));
       apres += info.size;
       variantes[base].push({ l, out });

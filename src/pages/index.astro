@@ -2,7 +2,7 @@
 import { getCacheControlHeader, getSiteData } from '../lib/api';
 import { cmsPhoto, cmsText } from '../lib/cms';
 import { verifyCmsSession } from '../lib/cmsAuth';
-import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr } from '../lib/format';
+import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, safeHttpUrl } from '../lib/format';
 import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
 import VideoModal from '../components/VideoModal.astro';
 import AlerteForm from '../components/AlerteForm.astro';
@@ -19,6 +19,7 @@ Astro.response.headers.set(
   'Cache-Control',
   isEditMode ? 'private, no-store' : import.meta.env.DEV ? 'no-store' : getCacheControlHeader()
 );
+Astro.response.headers.set('Vary', 'Cookie');
 const assetVersion = import.meta.env.DEV
   ? Date.now()
   : (import.meta.env.PUBLIC_ASSET_VERSION || process.env.PUBLIC_ASSET_VERSION || '1');
@@ -268,64 +269,6 @@ const currentYear = new Date().getFullYear();
                 </a>
               </div>
             </div>
-            <script is:inline>
-              (() => {
-                const wrap = document.currentScript?.closest('.stages__texte');
-                const root = wrap?.querySelector('[data-live-stages]');
-                if (!root) return;
-                const list = root.querySelector('.live-sessions__liste');
-                const items = Array.from(root.querySelectorAll('.live-sessions__liste > li'));
-                const publicBtns = root.querySelectorAll('[data-filter-public]');
-                const saisonSelect = root.querySelector('[data-filter-saison]');
-                let currentPublic = 'all';
-                let currentSaison = 'all';
-                let emptyMsg = null;
-
-                const apply = () => {
-                  let shown = 0;
-                  items.forEach((li) => {
-                    const matchPublic = currentPublic === 'all' || li.dataset.public === currentPublic;
-                    let matchSaison = true;
-                    if (currentSaison !== 'all') {
-                      const [sDebut, sFin] = currentSaison.split('|');
-                      const d = li.dataset.debut || '';
-                      const f = li.dataset.fin || '';
-                      matchSaison = d <= sFin && f >= sDebut;
-                    }
-                    const visible = matchPublic && matchSaison && shown < 4;
-                    li.classList.toggle('is-filtered-out', !visible);
-                    if (visible) shown += 1;
-                  });
-                  if (shown === 0) {
-                    if (!emptyMsg) {
-                      emptyMsg = document.createElement('p');
-                      emptyMsg.className = 'live-sessions__vide';
-                      emptyMsg.textContent = 'Aucune session ouverte pour cette sélection.';
-                      list.after(emptyMsg);
-                    }
-                    emptyMsg.hidden = false;
-                  } else if (emptyMsg) {
-                    emptyMsg.hidden = true;
-                  }
-                };
-
-                apply();
-
-                publicBtns.forEach((btn) => {
-                  btn.addEventListener('click', () => {
-                    currentPublic = btn.dataset.filterPublic || 'all';
-                    publicBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-                    apply();
-                  });
-                });
-                if (saisonSelect) {
-                  saisonSelect.addEventListener('change', () => {
-                    currentSaison = saisonSelect.value;
-                    apply();
-                  });
-                }
-              })();
-            </script>
           </>
         ) : (
           <AlerteForm
@@ -475,7 +418,7 @@ const currentYear = new Date().getFullYear();
             const desc = sup.description || 'réservation en ligne à la séance';
             return (
               <li>
-                <a href={`https://location.bassin-rond.net/reservation/${sup.id}`}>
+                <a href={`https://location.bassin-rond.net/reservation/${encodeURIComponent(sup.id)}`}>
                   <span class="embarcations__tete">
                     <strong>{sup.nom}</strong>
                     {range && <span class="embarcations__prix num">{range}</span>}
@@ -644,9 +587,9 @@ const currentYear = new Date().getFullYear();
           </div>
           <a
             class="lien-media"
-            href={v.url}
+            href={safeHttpUrl(v.url) ?? '#'}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             data-video-modal
             data-video-titre={v.titre}
             data-video-meta={`${v.media ? `${v.media} · ` : ''}${v.date_libelle}`}
@@ -680,9 +623,9 @@ const currentYear = new Date().getFullYear();
               </p>
               <a
                 class="lien-media"
-                href={v.url}
+                href={safeHttpUrl(v.url) ?? '#'}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 data-video-modal
                 data-video-titre={v.titre}
                 data-video-meta={v.date_libelle}
@@ -696,8 +639,8 @@ const currentYear = new Date().getFullYear();
         </ul>
         <div class="vie__actions">
           <button class="bouton bouton--clair voir-plus" type="button" aria-controls="liste-vie" aria-expanded="true" hidden>Voir plus de vidéos</button>
-          {club.social.youtube && (
-            <a class="bouton" href={club.social.youtube} target="_blank" rel="noopener">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
+          {safeHttpUrl(club.social.youtube) && (
+            <a class="bouton" href={safeHttpUrl(club.social.youtube)!} target="_blank" rel="noopener noreferrer">Toutes nos vidéos sur YouTube<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr"> (nouvel onglet)</span></a>
           )}
         </div>
       </div>
@@ -711,7 +654,7 @@ const currentYear = new Date().getFullYear();
         <h3 data-cms-text="infos.adresse_titre">{cmsText(content, 'infos.adresse_titre', 'Adresse')}</h3>
         <p>{club.name}<br>{club.address.street_address}<br>{club.address.postal_code} {club.address.address_locality}</p>
         <p class="note" data-cms-text="infos.adresse_note">{cmsText(content, 'infos.adresse_note', 'Au centre du triangle Valenciennes, Cambrai et Douai.')}</p>
-        <a class="lien" href={club.google_maps_url}>Itinéraire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <a class="lien" href={safeHttpUrl(club.google_maps_url) ?? '#'} rel="noopener noreferrer">Itinéraire<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       </div>
       <div class="infos__bloc">
         <h3 data-cms-text="infos.accueil_titre">{cmsText(content, 'infos.accueil_titre', 'Accueil')}</h3>
@@ -754,10 +697,10 @@ const currentYear = new Date().getFullYear();
     <p data-cms-text="pied.accroche">{cmsText(content, 'pied.accroche', 'Un club de voile unique, à Bouchain.')}</p>
   </div>
   <ul class="pied__liens">
-    {club.social.facebook && <li><a href={club.social.facebook}>Facebook</a></li>}
-    {club.social.youtube && <li><a href={club.social.youtube}>YouTube</a></li>}
-    {club.social.instagram && <li><a href={club.social.instagram}>Instagram</a></li>}
-    <li><a href={club.cgv_url}>Conditions générales de vente</a></li>
+    {safeHttpUrl(club.social.facebook) && <li><a href={safeHttpUrl(club.social.facebook)!} rel="noopener noreferrer">Facebook</a></li>}
+    {safeHttpUrl(club.social.youtube) && <li><a href={safeHttpUrl(club.social.youtube)!} rel="noopener noreferrer">YouTube</a></li>}
+    {safeHttpUrl(club.social.instagram) && <li><a href={safeHttpUrl(club.social.instagram)!} rel="noopener noreferrer">Instagram</a></li>}
+    <li><a href={safeHttpUrl(club.cgv_url, { allowRelative: true }) ?? '#'}>Conditions générales de vente</a></li>
   </ul>
   <p class="pied__legal">© {currentYear} {club.name}</p>
 </footer>

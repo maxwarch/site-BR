@@ -35,15 +35,27 @@ export function parseCookie(request: Request, name: string): string | null {
 
 export function isSameOrigin(request: Request): boolean {
   const reqUrl = new URL(request.url);
-  const expectedHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || reqUrl.host)
-    .split(',')[0]
-    .trim()
-    .toLowerCase();
+  const allowedOrigins = new Set<string>();
+  if (import.meta.env.DEV) {
+    allowedOrigins.add(reqUrl.origin.toLowerCase());
+  } else {
+    const configuredSiteUrl = optionalEnv('SITE_URL');
+    if (configuredSiteUrl) {
+      try {
+        allowedOrigins.add(new URL(configuredSiteUrl).origin.toLowerCase());
+      } catch {
+        return false;
+      }
+    } else {
+      allowedOrigins.add('https://www.bassin-rond.net');
+      allowedOrigins.add('https://preview.bassin-rond.net');
+    }
+  }
 
   const origin = request.headers.get('origin');
   if (origin) {
     try {
-      return new URL(origin).host.toLowerCase() === expectedHost;
+      return allowedOrigins.has(new URL(origin).origin.toLowerCase());
     } catch {
       return false;
     }
@@ -51,7 +63,7 @@ export function isSameOrigin(request: Request): boolean {
   const referer = request.headers.get('referer');
   if (referer) {
     try {
-      return new URL(referer).host.toLowerCase() === expectedHost;
+      return allowedOrigins.has(new URL(referer).origin.toLowerCase());
     } catch {
       return false;
     }
@@ -96,6 +108,7 @@ export async function verifyCmsSession(request: Request): Promise<CmsSession | n
 
 function isHttpsRequest(request: Request): boolean {
   return (
+    !import.meta.env.DEV ||
     request.url.startsWith('https://') ||
     request.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https'
   );
