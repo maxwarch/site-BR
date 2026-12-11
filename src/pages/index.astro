@@ -454,9 +454,9 @@ const currentYear = new Date().getFullYear();
     <figure class="plein plein--dore grade-dore">
       <img data-cms-image="photo.adhesion" src={pAdhesion.src} srcset={pAdhesion.srcset} sizes={pAdhesion.sizes} style={pAdhesion.objectPosition ? `object-position: ${pAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pAdhesion.alt}>
     </figure>
-    <div class="adhesion">
+    <div class="adhesion-club">
       <h2 id="adhesion-titre" data-cms-text="adhesion.titre">{cmsText(content, 'adhesion.titre', "Adhésion et tarifs à l'année")}</h2>
-      <p class="adhesion__intro" data-adhesion-intro>
+      <p class="adhesion-club__intro" data-adhesion-intro>
         {introBase}
         {(adhesion.licencies > 0 || adhesion.labels_federaux > 0) && (
           <>
@@ -533,7 +533,7 @@ const currentYear = new Date().getFullYear();
           </div>
         )}
       </div>
-      <div class="adhesion__action">
+      <div class="adhesion-club__action">
         <a class="bouton bouton--sombre" href="#infos">Nous contacter</a>
       </div>
     </div>

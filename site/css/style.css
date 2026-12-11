@@ -176,7 +176,7 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
 .bouton:active { transform: translateY(1px); }
 
 /* Le lieu */
-.ouverture, .groupes, .stages, .flotte, .location, .adhesion, .vq__tete, .vq__mosaique, .vq__programme, .infos, .chapitre--infos > h2 { max-width: var(--max); margin-left: auto; margin-right: auto; }
+.ouverture, .groupes, .stages, .flotte, .location, .adhesion-club, .vq__tete, .vq__mosaique, .vq__programme, .infos, .chapitre--infos > h2 { max-width: var(--max); margin-left: auto; margin-right: auto; }
 .ouverture { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-4); align-items: center; }
 .ouverture__photo { grid-column: 1 / span 7; margin-left: calc(-1 * var(--gutter)); }
 .ouverture__photo img { width: 100%; aspect-ratio: 4 / 3.2; object-fit: cover; }
@@ -225,9 +225,9 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
 .grille td { white-space: nowrap; }
 .grille td .num { font: 800 1.3rem/1 var(--display); }
 .livret .num { font-weight: 800; }
-.groupes__action, .adhesion__action, .vie__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.groupes__action, .adhesion-club__action, .vie__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
 .vie__actions { margin-top: var(--space-3); }
-.groupes__action .bouton, .adhesion__action .bouton, .vie__actions .bouton { margin-top: 0; }
+.groupes__action .bouton, .adhesion-club__action .bouton, .vie__actions .bouton { margin-top: 0; }
 
 /* Dans la journée */
 .chapitre--location { padding-left: 0; padding-right: 0; padding-top: 0; }
@@ -246,7 +246,7 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
   display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-5);
 }
 .location h2, .location__intro { grid-column: 1; }
-.location h2, .adhesion h2 { margin-bottom: var(--space-3); }
+.location h2, .adhesion-club h2 { margin-bottom: var(--space-3); }
 .location__intro { max-width: 32rem; margin-bottom: 0; }
 .embarcations { grid-column: 2; grid-row: 1 / span 4; list-style: none; margin: 0; padding: 0; align-self: center; }
 .embarcations li { display: flex; flex-direction: column; padding: 1rem 0; border-bottom: 1px solid var(--line); }
@@ -284,7 +284,7 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
 .chapitre--adhesion { padding-left: 0; padding-right: 0; padding-top: 0; }
 /* Pyramide sur le paddle géant : cadre plus haut et cadrage calé sur les têtes */
 .plein--dore img { height: min(56vw, calc(100svh - var(--header-real, 4.5rem))); object-position: 50% 34%; }
-.adhesion {
+.adhesion-club {
   position: relative; z-index: 1;
   margin-top: -3.5rem;
   width: min(var(--max), calc(100% - 2 * var(--gutter)));
@@ -293,7 +293,7 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
   border-radius: 6px;
   box-shadow: 0 20px 50px -30px rgba(74, 40, 8, .55);
 }
-.adhesion__intro { max-width: 40rem; font-size: 1.2rem; margin-bottom: 0; }
+.adhesion-club__intro { max-width: 40rem; font-size: 1.2rem; margin-bottom: 0; }
 .formules { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-4); }
 .formule { border-top: 1px solid var(--ink); padding-top: var(--space-3); }
 .formule h3 { font-size: 1.6rem; }
@@ -548,13 +548,13 @@ html:has(.modale-video[open]) { overflow: hidden; }
   .hero__photo img { object-position: 42% 92%; }
 
   .ouverture, .groupes, .stages, .flotte, .vq__tete { grid-template-columns: 1fr; gap: var(--space-3); }
-  .ouverture__texte h2, .groupes__tete h2, .location h2, .adhesion h2, .flotte__liste h3, .vie__texte h3 { margin-bottom: var(--space-2); }
+  .ouverture__texte h2, .groupes__tete h2, .location h2, .adhesion-club h2, .flotte__liste h3, .vie__texte h3 { margin-bottom: var(--space-2); }
   .groupes__tete { padding-bottom: 0; }
   .tarif-groupes { margin-top: var(--space-1); }
   .bascule legend { float: none; flex-basis: 100%; margin: 0 0 .25rem; }
   .flotte { margin-top: var(--space-4); }
   .annexes { grid-template-columns: 1fr; gap: var(--space-4); margin-top: var(--space-4); }
-  .groupes__action, .adhesion__action { margin-top: var(--space-3); }
+  .groupes__action, .adhesion-club__action { margin-top: var(--space-3); }
   .ouverture__photo, .flotte__photo { margin-left: calc(-1 * var(--gutter)); margin-right: calc(-1 * var(--gutter)); }
   .flotte__photo img { height: auto; }
   .ouverture__photo, .ouverture__texte, .groupes__tete, .groupes__photo, .tarif-groupes, .stages__texte, .stages__photos, .flotte__photo, .flotte__liste, .vq__tete h2, .vq__tete p { grid-column: 1; grid-row: auto; }
@@ -568,8 +568,8 @@ html:has(.modale-video[open]) { overflow: hidden; }
   .flotte__liste li { grid-template-columns: 1fr; }
   .flotte__liste .age { grid-row: auto; padding: 0; font-size: 1rem; }
   .plein img { height: 62svh; }
-  .location, .adhesion { margin-top: -2.5rem; }
-  .adhesion { padding: 1.5rem; }
+  .location, .adhesion-club { margin-top: -2.5rem; }
+  .adhesion-club { padding: 1.5rem; }
   .plein figcaption { position: static; max-width: none; margin: .5rem var(--gutter) 0; padding: 0; background: none; font-size: .95rem; color: var(--ink-soft); }
   .formules { grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); }
   .formule--famille { grid-template-columns: 1fr; gap: var(--space-2); }
@@ -603,7 +603,7 @@ html:has(.modale-video[open]) { overflow: hidden; }
 .voir-plus { margin-top: var(--space-3); cursor: pointer; font: inherit; font-weight: 700; }
 .voir-plus[hidden] { display: none; }
 [data-plie] > [hidden] { display: none; }
-@media (min-width: 761px) and (max-width: 1100px) { .adhesion { padding: 2.5rem; } }
+@media (min-width: 761px) and (max-width: 1100px) { .adhesion-club { padding: 2.5rem; } }
 
 
 /* ==== Accueil « Votre moment » : quatre vignettes sur le bandeau photo ==== */
