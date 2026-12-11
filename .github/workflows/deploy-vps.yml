@@ -97,6 +97,7 @@ jobs:
             "$VPS_USER@$VPS_HOST" \
             "export NVM_DIR=\"\$HOME/.nvm\" && . \"\$NVM_DIR/nvm.sh\" && \
              export PNPM_HOME=\"\$HOME/.local/share/pnpm\" && export PATH=\"\$PNPM_HOME:\$PNPM_HOME/bin:\$PATH\" && \
+             (command -v pnpm >/dev/null 2>&1 || npm install -g pnpm) && \
              cd '$DEPLOY_PATH' && \
              pnpm install --prod --frozen-lockfile --ignore-scripts && \
              pm2 startOrReload ecosystem.config.cjs --update-env && \
