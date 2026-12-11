@@ -24,9 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: '26'
 
       - uses: pnpm/action-setup@v4
         with:
@@ -42,6 +42,7 @@ jobs:
       - name: Préparer la clé SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.CONTABO_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CONTABO_SSH_KNOWN_HOSTS }}
         run: |
           if [ -z "$SSH_PRIVATE_KEY" ]; then
             echo "Secret CONTABO_SSH_PRIVATE_KEY manquant." >&2
@@ -50,21 +51,33 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 644 ~/.ssh/known_hosts
+          fi
 
       - name: Envoyer le build Astro SSR sur le VPS
         env:
           VPS_HOST: ${{ secrets.CONTABO_VPS_HOST }}
           VPS_USER: ${{ secrets.CONTABO_VPS_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CONTABO_SSH_KNOWN_HOSTS }}
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ]; then
             echo "Secrets CONTABO_VPS_HOST ou CONTABO_VPS_USER manquants." >&2
             exit 1
           fi
+          SSH_OPTS="-p $SSH_PORT -i ~/.ssh/deploy_key"
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          else
+            echo "::warning::CONTABO_SSH_KNOWN_HOSTS non défini : utilisation de StrictHostKeyChecking=accept-new (TOFU)." >&2
+            SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=accept-new"
+          fi
           rsync -rlgoDzvc --delete \
             --exclude='.env' \
             --exclude='.git' \
             --exclude='node_modules' \
-            -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=accept-new -i ~/.ssh/deploy_key" \
+            -e "ssh $SSH_OPTS" \
             dist package.json pnpm-lock.yaml ecosystem.config.cjs \
             "$VPS_USER@$VPS_HOST:$DEPLOY_PATH/"
 
@@ -72,8 +85,15 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.CONTABO_VPS_HOST }}
           VPS_USER: ${{ secrets.CONTABO_VPS_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CONTABO_SSH_KNOWN_HOSTS }}
         run: |
-          ssh -p "$SSH_PORT" -o StrictHostKeyChecking=accept-new -i ~/.ssh/deploy_key \
+          SSH_OPTS="-i ~/.ssh/deploy_key"
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
+          else
+            SSH_OPTS="$SSH_OPTS -o StrictHostKeyChecking=accept-new"
+          fi
+          ssh -p "$SSH_PORT" $SSH_OPTS \
             "$VPS_USER@$VPS_HOST" \
             "export NVM_DIR=\"\$HOME/.nvm\" && . \"\$NVM_DIR/nvm.sh\" && \
              export PNPM_HOME=\"\$HOME/.local/share/pnpm\" && export PATH=\"\$PNPM_HOME:\$PNPM_HOME/bin:\$PATH\" && \
