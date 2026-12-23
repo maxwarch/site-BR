@@ -11,7 +11,7 @@ Site vitrine du club de voile **CDPA Bassin-Rond** à Bouchain, servi en **Astro
 ## Organisation
 
 ```text
-BR/BR/
+BR/
 ├── astro.config.mjs           # Astro SSR (output: 'server', @astrojs/node standalone)
 ├── ecosystem.config.cjs       # Configuration PM2 (VPS Contabo)
 ├── scripts/
