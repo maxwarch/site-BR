@@ -5,7 +5,7 @@ Site vitrine du club de voile **CDPA Bassin-Rond** à Bouchain, servi en **Astro
 ## Architecture & données
 
 - **Source de vérité** : `bassin-rond-api` (`/v1/public/vitrine`, `/v1/public/shared/club`, `/v1/public/summary`, `/v1/public/stages`) avec cache court en mémoire (`PUBLIC_CACHE_MAX_AGE=30`) et valeurs de repli intégrées dans `src/lib/api.ts`.
-- **Éditeur visuel (`/editer`)** : activé via un lien magique généré par `BR-agent` (`/editer` sur Slack). Permet l'édition en direct des textes, photos (conversion WebP 480/780/1200/1800 px via `sharp`, stockées dans `VITRINE_MEDIA_DIR`), tarifs (`adhesion`, `centres-aeres`), flotte, vidéos et profil club partagé (`shared.club_profile`), avec historique de révisions et restauration.
+- **Éditeur visuel (`/editer`)** : activé via un lien magique généré par `bassin-rond-agent` (`/editer` sur Slack, session de 30 min). Permet l'édition en direct des textes, photos (conversion WebP 480/780/1200/1800 px via `sharp`, stockées dans `VITRINE_MEDIA_DIR`), tarifs (`adhesion`, `centres-aeres`), flotte, vidéos et profil club partagé (`shared.club_profile`), avec historique de révisions et restauration.
 - **SEO & Agents IA** : `index.astro` (HTML + JSON-LD `@graph`), `llms.txt.ts`, `robots.txt.ts` et `sitemap.xml.ts`.
 
 ## Organisation
@@ -22,7 +22,9 @@ BR/BR/
     ├── lib/                   # api.ts, cms.ts, cmsAuth.ts, cmsProxy.ts, format.ts, rateLimit.ts, seo.ts
     └── pages/
         ├── index.astro        # Page vitrine SSR complète
+        ├── api/alertes.ts     # Inscription aux alertes stages/location
         ├── api/cms/           # Endpoints authentifiés de l'éditeur visuel
+        ├── cgv/[slug].ts      # Diffusion PDF CGV & mentions légales
         ├── media/vitrine/     # Diffusion des photos uploadées depuis VITRINE_MEDIA_DIR
         ├── llms.txt.ts        # Résumé temps réel pour crawlers / agents IA
         ├── robots.txt.ts      # Contrôlé par INDEXABLE (true/false)
