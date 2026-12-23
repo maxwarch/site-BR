@@ -487,12 +487,17 @@ html:has(.modale-video[open]) { overflow: hidden; }
 .horaires small { font-size: .95rem; color: var(--ink-soft); }
 
 /* Pied */
-.pied { background: var(--ink); color: #e5eef4; padding: var(--space-5) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto; gap: var(--space-3) var(--space-4); align-items: center; }
+.pied { background: var(--ink); color: #e5eef4; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); align-items: center; }
 .pied__marque { display: flex; align-items: center; gap: 1rem; }
 .pied__marque img { width: 5rem; border-radius: 3px; }
 .pied__marque p { margin: 0; font: 800 1.2rem/1.2 var(--display); }
-.pied__liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.pied__liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .pied__liens a { font-weight: 600; }
+.pied__social { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: #e5eef4; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
+.pied__social:hover, .pied__social:focus-visible { background: rgba(229, 238, 244, .12); color: #fff; }
+.pied__icone { width: 1.35rem; height: 1.35rem; fill: currentColor; stroke: none; }
+.pied__cgv { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; font-size: .875rem; color: #b9cad6; }
+.pied__cgv a { font-weight: 400; }
 .pied__legal { grid-column: 1 / -1; margin: 0; font-size: .95rem; color: #b9cad6; }
 .pied ::selection { background: var(--or); color: var(--ink); }
 
@@ -592,7 +597,7 @@ html:has(.modale-video[open]) { overflow: hidden; }
   .infos { grid-template-columns: 1fr; gap: var(--space-3); }
   .infos__bloc { padding-top: var(--space-2); }
   .infos__contacts { gap: .65rem; }
-  .pied { grid-template-columns: 1fr; padding: var(--space-4) var(--gutter) var(--space-3); }
+  .pied { grid-template-columns: 1fr; padding: var(--space-3) var(--gutter) var(--space-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
