@@ -49,12 +49,22 @@
 
   if ('IntersectionObserver' in window && sections.length > 0) {
     const viewed = new Set();
+    const currentlyVisible = new Set();
     const enterTimes = new Map();
     const accumulatedMs = new Map();
     const dwellTimers = new Map();
-    let engagedFlushed = false;
+    let lastFlushedKey = '';
 
     const getId = (sec) => sec.id || (sec.classList.contains('hero') ? 'hero' : 'other');
+
+    const pauseTimers = () => {
+      const now = Date.now();
+      for (const [id, start] of enterTimes.entries()) {
+        const delta = now - start;
+        if (delta >= 500) accumulatedMs.set(id, (accumulatedMs.get(id) || 0) + delta);
+      }
+      enterTimes.clear();
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -63,11 +73,14 @@
           const sec = entry.target;
           const id = getId(sec);
           if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
-            if (!enterTimes.has(id)) enterTimes.set(id, now);
+            currentlyVisible.add(id);
+            if (document.visibilityState === 'visible' && !enterTimes.has(id)) {
+              enterTimes.set(id, now);
+            }
             if (!viewed.has(id) && !dwellTimers.has(id)) {
               const timer = window.setTimeout(() => {
                 dwellTimers.delete(id);
-                if (enterTimes.has(id) && !viewed.has(id)) {
+                if (currentlyVisible.has(id) && document.visibilityState === 'visible' && !viewed.has(id)) {
                   viewed.add(id);
                   track('vitrine_section_view', { section: id });
                 }
@@ -75,6 +88,7 @@
               dwellTimers.set(id, timer);
             }
           } else {
+            currentlyVisible.delete(id);
             if (dwellTimers.has(id)) {
               clearTimeout(dwellTimers.get(id));
               dwellTimers.delete(id);
@@ -95,15 +109,8 @@
     sections.forEach((sec) => observer.observe(sec));
 
     const flushEngagement = () => {
-      if (engagedFlushed) return;
-      const now = Date.now();
-      for (const [id, start] of enterTimes.entries()) {
-        const delta = now - start;
-        if (delta >= 500) accumulatedMs.set(id, (accumulatedMs.get(id) || 0) + delta);
-      }
-      enterTimes.clear();
+      pauseTimers();
 
-      // Envoyer la section la plus consultée (>= 3 s) pour éviter de saturer les hits au départ
       let topId = null;
       let topSec = 0;
       for (const [id, ms] of accumulatedMs.entries()) {
@@ -113,18 +120,26 @@
           topId = id;
         }
       }
-      if (topId && topSec >= 3) {
-        engagedFlushed = true;
-        track('vitrine_section_engaged', {
-          section: topId,
-          seconds: Math.min(topSec, 600),
-          sections_viewed: viewed.size,
-        });
-      }
+      if (!topId || topSec < 3) return;
+      const key = `${topId}:${Math.min(topSec, 600)}:${viewed.size}`;
+      if (key === lastFlushedKey) return;
+      lastFlushedKey = key;
+      track('vitrine_section_engaged', {
+        section: topId,
+        seconds: Math.min(topSec, 600),
+        sections_viewed: viewed.size,
+      });
     };
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushEngagement();
+      if (document.visibilityState === 'hidden') {
+        flushEngagement();
+      } else if (document.visibilityState === 'visible') {
+        const now = Date.now();
+        for (const id of currentlyVisible) {
+          if (!enterTimes.has(id)) enterTimes.set(id, now);
+        }
+      }
     });
     window.addEventListener('pagehide', flushEngagement);
   }
