@@ -48,7 +48,7 @@ export function isSameOrigin(request: Request): boolean {
       }
     } else {
       allowedOrigins.add('https://www.bassin-rond.net');
-      allowedOrigins.add('https://preview.bassin-rond.net');
+      allowedOrigins.add('https://bassin-rond.net');
     }
   }
 

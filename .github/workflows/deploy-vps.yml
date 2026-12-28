@@ -9,11 +9,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-vps-preview
+  group: deploy-vps-prod
   cancel-in-progress: false
 
 env:
-  DEPLOY_PATH: /var/www/preview.bassin-rond.net
+  DEPLOY_PATH: /var/www/bassin-rond.net
   PM2_APP_NAME: site-bassin-rond
   SSH_PORT: '2222'
 

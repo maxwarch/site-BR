@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  DEPLOY_PATH: ${{ github.ref_name == 'staging' && '/var/www/staging.bassin-rond.net' || '/var/www/preview.bassin-rond.net' }}
+  DEPLOY_PATH: ${{ github.ref_name == 'staging' && '/var/www/staging.bassin-rond.net' || '/var/www/bassin-rond.net' }}
   PM2_APP_NAME: ${{ github.ref_name == 'staging' && 'staging-site-bassin-rond' || 'site-bassin-rond' }}
   ECOSYSTEM_FILE: ${{ github.ref_name == 'staging' && 'ecosystem.staging.config.cjs' || 'ecosystem.config.cjs' }}
   SSH_PORT: '2222'

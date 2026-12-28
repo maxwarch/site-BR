@@ -1,4 +1,4 @@
-const DEPLOY_PATH = '/var/www/preview.bassin-rond.net';
+const DEPLOY_PATH = '/var/www/bassin-rond.net';
 
 module.exports = {
   apps: [

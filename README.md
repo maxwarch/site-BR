@@ -46,6 +46,6 @@ pnpm run preview       # Lance dist/server/entry.mjs avec .env
 
 ## Mise en ligne & déploiement
 
-- **Déploiement** : GitHub Actions (`.github/workflows/deploy-vps.yml`) via `rsync` + PM2 sur VPS Contabo (`/var/www/preview.bassin-rond.net`).
+- **Déploiement** : GitHub Actions (`.github/workflows/deploy-vps.yml`) via `rsync` + PM2 sur VPS Contabo (`/var/www/bassin-rond.net`).
 - **Médias CMS** : `VITRINE_MEDIA_DIR` doit pointer hors du dossier déployé par `rsync --delete` (sur le VPS : `/var/www/vitrine-media`).
 - **Indexation** : laisser `INDEXABLE=false` en pré-lancement (`noindex` + `robots.txt` bloquant) ; passer `INDEXABLE=true` lors de la bascule finale.
