@@ -83,6 +83,14 @@ const nextLocationDate = liveSupports
   .sort()[0] ?? null;
 
 const currentYear = new Date().getFullYear();
+const reqHost = (Astro.request.headers.get('host') || Astro.url.hostname || '').toLowerCase();
+const isStagingHost = reqHost.startsWith('staging.') || reqHost.startsWith('staging-');
+const stagesBaseUrl =
+  (optionalEnv('STAGES_PUBLIC_URL') ?? '').trim().replace(/\/$/, '') ||
+  (isStagingHost ? 'https://staging-stages.bassin-rond.net' : 'https://stages.bassin-rond.net');
+const locationBaseUrl =
+  (optionalEnv('LOCATION_PUBLIC_URL') ?? '').trim().replace(/\/$/, '') ||
+  (isStagingHost ? 'https://staging-location.bassin-rond.net' : 'https://location.bassin-rond.net');
 const umamiWebsiteId = !isEditMode ? (optionalEnv('UMAMI_WEBSITE_ID') ?? '').trim() : '';
 const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
 ---
@@ -190,7 +198,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
             <span class="porte__quoi" data-cms-text="hero.porte_stages.titre">{cmsText(content, 'hero.porte_stages.titre', 'Un stage pour mon enfant… ou pour moi')}</span>
             <span class="porte__qui" data-cms-text="hero.porte_stages.sous_titre">{cmsText(content, 'hero.porte_stages.sous_titre', 'Stages jeunes de 7 à 17 ans, et stages adultes')}</span>
           </a>
-          <a class="porte__direct" href="https://stages.bassin-rond.net/">Voir les dates<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <a class="porte__direct" href={`${stagesBaseUrl}/`}>Voir les dates<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
           <img data-cms-image="photo.porte_groupes" src={pPorteGroupes.src} srcset={pPorteGroupes.srcset} sizes={pPorteGroupes.sizes} style={pPorteGroupes.objectPosition ? `object-position: ${pPorteGroupes.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteGroupes.alt}>
@@ -205,7 +213,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
             <span class="porte__quoi" data-cms-text="hero.porte_location.titre">{cmsText(content, 'hero.porte_location.titre', 'Louer un bateau')}</span>
             <span class="porte__qui" data-cms-text="hero.porte_location.sous_titre">{cmsText(content, 'hero.porte_location.sous_titre', 'Canoë, kayak, paddle, Hansa')}</span>
           </a>
-          <a class="porte__direct" href="https://location.bassin-rond.net/">Réserver un créneau<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <a class="porte__direct" href={`${locationBaseUrl}/`}>Réserver un créneau<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
         </li>
         <li class="porte">
           <img data-cms-image="photo.porte_adhesion" src={pPorteAdhesion.src} srcset={pPorteAdhesion.srcset} sizes={pPorteAdhesion.sizes} style={pPorteAdhesion.objectPosition ? `object-position: ${pPorteAdhesion.objectPosition}` : undefined} width="1800" height="1350" loading="lazy" decoding="async" alt={pPorteAdhesion.alt}>
@@ -267,7 +275,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
                     data-debut={session.debut}
                     data-fin={session.fin}
                   >
-                    <a class="live-sessions__lien" href={`https://stages.bassin-rond.net/?session=${encodeURIComponent(session.id)}`}>
+                    <a class="live-sessions__lien" href={`${stagesBaseUrl}/?session=${encodeURIComponent(session.id)}`}>
                       <div class="live-sessions__info">
                         <span class="live-sessions__dates">{formatDateRangeFr(session.debut, session.fin)}</span>
                         <span class="live-sessions__nom">
@@ -288,7 +296,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
                 <span class="live-sessions__foot-meta num">
                   {allSessions.length} session{allSessions.length > 1 ? 's' : ''} ouverte{allSessions.length > 1 ? 's' : ''}
                 </span>
-                <a class="live-sessions__foot-cta" href="https://stages.bassin-rond.net/">
+                <a class="live-sessions__foot-cta" href={`${stagesBaseUrl}/`}>
                   <span>{hasMoreSessions ? 'Voir les autres dates' : "Voir les dates et s'inscrire"}</span>
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
                 </a>
@@ -443,7 +451,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
             const desc = sup.description || 'réservation en ligne à la séance';
             return (
               <li>
-                <a href={`https://location.bassin-rond.net/reservation/${encodeURIComponent(sup.id)}`}>
+                <a href={`${locationBaseUrl}/reservation/${encodeURIComponent(sup.id)}`}>
                   <span class="embarcations__tete">
                     <strong>{sup.nom}</strong>
                     {range && <span class="embarcations__prix num">{range}</span>}
@@ -463,7 +471,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
         </ul>
       )}
       {summary?.location_ouverte && nextLocationDate ? (
-        <a class="bouton bouton--plein" href="https://location.bassin-rond.net/">Réserver une embarcation<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <a class="bouton bouton--plein" href={`${locationBaseUrl}/`}>Réserver une embarcation<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       ) : (
         <AlerteForm
           type="location"
