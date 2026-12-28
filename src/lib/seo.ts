@@ -5,6 +5,31 @@ import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr } from '.
 export const SITE_URL = 'https://www.bassin-rond.net';
 export const API_PUBLIC_URL = 'https://api.bassin-rond.net';
 
+/** Calcule le prochain premier week-end de septembre (samedi et dimanche) au format YYYY-MM-DD. */
+export function nextFirstWeekendOfSeptember(referenceDate: Date = new Date()): {
+  startDate: string;
+  endDate: string;
+} {
+  const formatUtcDate = (d: Date): string => d.toISOString().slice(0, 10);
+  const weekendForYear = (year: number) => {
+    const septFirst = new Date(Date.UTC(year, 8, 1));
+    const offsetToSaturday = (6 - septFirst.getUTCDay() + 7) % 7;
+    const saturday = new Date(Date.UTC(year, 8, 1 + offsetToSaturday));
+    const sunday = new Date(Date.UTC(year, 8, 2 + offsetToSaturday));
+    return { saturday, sunday };
+  };
+
+  const currentYear = referenceDate.getUTCFullYear();
+  const thisYear = weekendForYear(currentYear);
+  const endOfWeekend = new Date(thisYear.sunday.getTime() + 24 * 60 * 60 * 1000 - 1);
+  const chosen = referenceDate <= endOfWeekend ? thisYear : weekendForYear(currentYear + 1);
+
+  return {
+    startDate: formatUtcDate(chosen.saturday),
+    endDate: formatUtcDate(chosen.sunday),
+  };
+}
+
 export function isIndexable(): boolean {
   return (optionalEnv('INDEXABLE') ?? 'false').toLowerCase() === 'true';
 }
@@ -182,6 +207,11 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
           eventStatus: 'https://schema.org/EventScheduled',
           location: { '@id': `${SITE_URL}/#club` },
           organizer: { '@id': `${SITE_URL}/#club` },
+          performer: {
+            '@type': 'PerformingGroup',
+            name: club.name,
+            url: `${SITE_URL}/`,
+          },
           offers: {
             '@type': 'Offer',
             price: String(s.price),
@@ -273,9 +303,24 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
         ),
         url: `${SITE_URL}/#les-24-heures-du-bassin-rond`,
         image: `${SITE_URL}/images/photos/24-heures-bassin-rond-baptemes-nautiques-1200.webp`,
+        ...nextFirstWeekendOfSeptember(),
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        eventStatus: 'https://schema.org/EventScheduled',
+        isAccessibleForFree: true,
         location: { '@id': `${SITE_URL}/#club` },
         organizer: { '@id': `${SITE_URL}/#club` },
+        performer: {
+          '@type': 'PerformingGroup',
+          name: club.name,
+          url: `${SITE_URL}/`,
+        },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'EUR',
+          availability: 'https://schema.org/InStock',
+          url: `${SITE_URL}/#les-24-heures-du-bassin-rond`,
+        },
       },
       ...stageEvents,
     ],
