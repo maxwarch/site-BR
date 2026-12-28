@@ -22,6 +22,7 @@ if (ifMissing) {
     await access(MANIFEST);
     await access(path.join(PUBLIC, 'css/style.css'));
     await access(path.join(PUBLIC, 'js/main.js'));
+    await access(path.join(PUBLIC, 'js/analytics.js'));
     console.log('Assets public/ déjà prêts.');
     process.exit(0);
   } catch {
@@ -88,6 +89,7 @@ await mkdir(PUBLIC, { recursive: true });
 const variantes = await photos();
 const c = await code('css/style.css', 'css');
 const j = await code('js/main.js', 'js');
+await code('js/analytics.js', 'js');
 await code('cms/editor.css', 'css');
 await code('cms/editor.js', 'js');
 await copierDossier(path.join(SITE, 'fonts'), path.join(PUBLIC, 'fonts'), (n) => n.endsWith('.woff2'));

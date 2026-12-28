@@ -498,6 +498,7 @@
           else okEl.textContent = msg;
           okEl.hidden = false;
         }
+        window.dispatchEvent(new CustomEvent('br:alerte-subscribed', { detail: { type } }));
         resetTimer = window.setTimeout(resetForm, RESET_DELAY_MS);
       } catch (err) {
         showError(

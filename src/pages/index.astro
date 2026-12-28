@@ -1,5 +1,5 @@
 ---
-import { getCacheControlHeader, getSiteData } from '../lib/api';
+import { getCacheControlHeader, getSiteData, optionalEnv } from '../lib/api';
 import { cmsPhoto, cmsText } from '../lib/cms';
 import { verifyCmsSession } from '../lib/cmsAuth';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, safeHttpUrl } from '../lib/format';
@@ -83,6 +83,8 @@ const nextLocationDate = liveSupports
   .sort()[0] ?? null;
 
 const currentYear = new Date().getFullYear();
+const umamiWebsiteId = !isEditMode ? (optionalEnv('UMAMI_WEBSITE_ID') ?? '').trim() : '';
+const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
 ---
 <!doctype html>
 <html lang="fr">
@@ -109,6 +111,22 @@ const currentYear = new Date().getFullYear();
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href={`/css/style.css?v=${assetVersion}`}>
 <script src={`/js/main.js?v=${assetVersion}`} defer></script>
+{umamiWebsiteId && (
+  <>
+    <script src={`/js/analytics.js?v=${assetVersion}`} defer></script>
+    <script
+      src="/m/script.js"
+      defer
+      data-host-url="/m"
+      data-website-id={umamiWebsiteId}
+      data-domains={umamiDomains || undefined}
+      data-exclude-search="true"
+      data-exclude-hash="true"
+      data-performance="true"
+      data-before-send="brUmamiBeforeSend"
+    ></script>
+  </>
+)}
 <link rel="preload" as="image" href={pHero.src} imagesrcset={pHero.srcset} imagesizes="100vw" fetchpriority="high">
 <script type="application/ld+json" data-seo-jsonld set:html={jsonLdString} />
 </head>
