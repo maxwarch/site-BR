@@ -99,6 +99,85 @@ export function buildSitemapXml(): string {
 `;
 }
 
+export interface ClubFaqLink {
+  prefix?: string;
+  href: string;
+  label: string;
+  external?: boolean;
+}
+
+export interface ClubFaqItem {
+  questionKey: string;
+  answerKey: string;
+  question: string;
+  answer: string;
+  links?: ClubFaqLink[];
+}
+
+export function buildClubFaq(data: SiteData): ClubFaqItem[] {
+  const { club, content } = data;
+  const raw = [
+    {
+      questionKey: 'faq.q1.question',
+      answerKey: 'faq.q1.reponse',
+      question: `Où se trouve le ${club.name} et comment y accéder ?`,
+      answer: `Le club est situé au ${club.address.street_address}, ${club.address.postal_code} ${club.address.address_locality} (${club.address.address_region}), au centre du triangle Valenciennes, Douai et Cambrai.`,
+    },
+    {
+      questionKey: 'faq.q2.question',
+      answerKey: 'faq.q2.reponse',
+      question: "Faut-il posséder son propre bateau pour adhérer à l'année ?",
+      answer:
+        "Non, les adhésions annuelles donnent accès aux bateaux et au matériel du club. L'adhésion se fait sur contact auprès du club.",
+      links: [{ href: '#adhesion-club', label: "Voir les tarifs d'adhésion" }],
+    },
+    {
+      questionKey: 'faq.q3.question',
+      answerKey: 'faq.q3.reponse',
+      question: 'Peut-on réserver pour un centre aéré, une école ou un groupe ?',
+      answer:
+        "Oui, le club accueille les centres aérés, les écoles, les comités d'entreprise et les journées d'intégration sur réservation. Pour les écoles, comités d'entreprise et journées d'intégration, contactez directement le club.",
+      links: [
+        { href: '#groupes', label: 'Voir les formules groupes et centres aérés' },
+        { href: '#infos', label: 'Contacter le club' },
+      ],
+    },
+    {
+      questionKey: 'faq.q4.question',
+      answerKey: 'faq.q4.reponse',
+      question: 'Comment réserver un stage de voile ou une location de canoë / paddle ?',
+      answer: 'Les réservations se font directement en ligne :',
+      links: [
+        {
+          prefix: 'Stages de voile (jeunes et adultes) : ',
+          href: 'https://stages.bassin-rond.net/',
+          label: 'stages.bassin-rond.net',
+          external: true,
+        },
+        {
+          prefix: 'Location (canoë, kayak, paddle, paddle géant et Hansa) : ',
+          href: 'https://location.bassin-rond.net/',
+          label: 'location.bassin-rond.net',
+          external: true,
+        },
+      ],
+    },
+    {
+      questionKey: 'faq.q5.question',
+      answerKey: 'faq.q5.reponse',
+      question: "Qu'est-ce que les 24 heures du Bassin-Rond ?",
+      answer:
+        "Chaque année le premier week-end de septembre, le club organise les 24 heures du Bassin-Rond : baptêmes nautiques gratuits, animations, concert et petite restauration ouverts à tous.",
+    },
+  ];
+
+  return raw.map((item) => ({
+    ...item,
+    question: cmsText(content, item.questionKey, item.question),
+    answer: cmsText(content, item.answerKey, item.answer),
+  }));
+}
+
 export function buildJsonLd(data: SiteData): Record<string, unknown> {
   const { adhesion, centresAeres: d, summary, club, content } = data;
   const sameAs = [club.social.facebook, club.social.youtube, club.social.instagram].filter(
@@ -323,6 +402,19 @@ export function buildJsonLd(data: SiteData): Record<string, unknown> {
         },
       },
       ...stageEvents,
+      {
+        '@type': 'FAQPage',
+        mainEntity: buildClubFaq(data).map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.links?.length
+              ? `${item.answer} ${item.links.map((l) => `${l.prefix ?? ''}${l.label}`).join(' · ')}`
+              : item.answer,
+          },
+        })),
+      },
     ],
   };
 }

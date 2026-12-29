@@ -3,7 +3,7 @@ import { getCacheControlHeader, getSiteData, optionalEnv } from '../lib/api';
 import { cmsPhoto, cmsText } from '../lib/cms';
 import { verifyCmsSession } from '../lib/cmsAuth';
 import { euros, formatDateRangeFr, formatPriceRange, formatShortDateFr, safeHttpUrl } from '../lib/format';
-import { buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
+import { buildClubFaq, buildJsonLd, isIndexable, SITE_URL } from '../lib/seo';
 import VideoModal from '../components/VideoModal.astro';
 import AlerteForm from '../components/AlerteForm.astro';
 
@@ -24,6 +24,7 @@ const assetVersion = import.meta.env.DEV
   ? Date.now()
   : (import.meta.env.PUBLIC_ASSET_VERSION || process.env.PUBLIC_ASSET_VERSION || '1');
 
+const faqItems = buildClubFaq(data);
 const jsonLdString = JSON.stringify(buildJsonLd(data)).replace(/</g, '\\u003c');
 const cmsInitialDataJson = isEditMode
   ? JSON.stringify({
@@ -720,6 +721,37 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
         <p class="infos__contacts"><a class="lien" href={`tel:${club.telephone_e164}`}><span class="num">{club.telephone_display}</span></a><a class="lien" href={`mailto:${club.email}`}>{club.email}</a></p>
         <p class="note" data-cms-text="infos.joindre_note">{cmsText(content, 'infos.joindre_note', 'Nous ne gérons ni le port ni la pêche.')}</p>
       </div>
+    </div>
+  </section>
+
+  <section class="chapitre chapitre--faq" id="faq" data-section aria-labelledby="faq-titre">
+    <h2 id="faq-titre" data-cms-text="faq.titre">{cmsText(content, 'faq.titre', 'Questions fréquentes')}</h2>
+    <div class="faq">
+      {faqItems.map((item) => (
+        <details class="faq__item">
+          <summary><span data-cms-text={item.questionKey}>{item.question}</span></summary>
+          <div class="faq__reponse">
+            <p data-cms-text={item.answerKey}>{item.answer}</p>
+            {item.links && item.links.length > 0 && (
+              <ul class="faq__liens">
+                {item.links.map((l) => (
+                  <li>
+                    {l.prefix && <span>{l.prefix}</span>}
+                    <a
+                      class="lien"
+                      href={l.href}
+                      target={l.external ? '_blank' : undefined}
+                      rel={l.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
+      ))}
     </div>
   </section>
 </main>

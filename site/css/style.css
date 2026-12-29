@@ -176,7 +176,7 @@ main [class*="grade-"]::before { content: ""; position: absolute; inset: 0; z-in
 .bouton:active { transform: translateY(1px); }
 
 /* Le lieu */
-.ouverture, .groupes, .stages, .flotte, .location, .adhesion-club, .vq__tete, .vq__mosaique, .vq__programme, .infos, .chapitre--infos > h2 { max-width: var(--max); margin-left: auto; margin-right: auto; }
+.ouverture, .groupes, .stages, .flotte, .location, .adhesion-club, .vq__tete, .vq__mosaique, .vq__programme, .infos, .chapitre--infos > h2, .faq, .chapitre--faq > h2 { max-width: var(--max); margin-left: auto; margin-right: auto; }
 .ouverture { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-4); align-items: center; }
 .ouverture__photo { grid-column: 1 / span 7; margin-left: calc(-1 * var(--gutter)); }
 .ouverture__photo img { width: 100%; aspect-ratio: 4 / 3.2; object-fit: cover; }
@@ -485,6 +485,17 @@ html:has(.modale-video[open]) { overflow: hidden; }
 .horaires th, .horaires td { text-align: left; vertical-align: top; padding: .5rem 0; border-bottom: 1px dotted var(--line); }
 .horaires th { font-weight: 600; padding-right: 1rem; }
 .horaires small { font-size: .95rem; color: var(--ink-soft); }
+
+/* FAQ */
+.chapitre--faq > h2 { margin-bottom: var(--space-3); }
+.faq { border-top: 1px solid var(--ink); }
+.faq__item { border-bottom: 1px dotted var(--line); padding: var(--space-2) 0; }
+.faq__item summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.faq__item summary::after { content: '+'; font-weight: 800; color: var(--lac); font-size: 1.3rem; line-height: 1; }
+.faq__item[open] summary::after { content: '−'; }
+.faq__reponse { margin-top: .75rem; }
+.faq__reponse p { margin: 0; color: var(--ink-soft); max-width: 70ch; }
+.faq__liens { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; color: var(--ink-soft); }
 
 /* Pied */
 .pied { background: var(--ink); color: #e5eef4; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); align-items: center; }
