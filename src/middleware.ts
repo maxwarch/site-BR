@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import { resolveLegacyRedirect } from './lib/redirects';
 
 const isProd = import.meta.env.PROD;
 
@@ -17,6 +18,26 @@ const CSP = [
 ].join('; ');
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  const legacy = resolveLegacyRedirect(context.url.pathname);
+  if (legacy) {
+    if (legacy.status === 410) {
+      return new Response('Gone', {
+        status: 410,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: legacy.location,
+        'Cache-Control': 'public, max-age=86400',
+      },
+    });
+  }
+
   const response = await next();
   const h = response.headers;
 
