@@ -17,37 +17,15 @@ const CSP = [
   ...(isProd ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 
-export const onRequest = defineMiddleware(async (context, next) => {
-  const legacy = resolveLegacyRedirect(context.url.pathname);
-  if (legacy) {
-    if (legacy.status === 410) {
-      return new Response('Gone', {
-        status: 410,
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'public, max-age=86400',
-        },
-      });
-    }
-    return new Response(null, {
-      status: 301,
-      headers: {
-        Location: legacy.location,
-        'Cache-Control': 'public, max-age=86400',
-      },
-    });
-  }
-
-  const response = await next();
+function applySecurityHeaders(response: Response, pathname: string): Response {
   const h = response.headers;
-
   h.set('Content-Security-Policy', CSP);
   h.set('X-Frame-Options', 'DENY');
   h.set('X-Content-Type-Options', 'nosniff');
   if (!h.has('Referrer-Policy')) {
     h.set(
       'Referrer-Policy',
-      context.url.pathname === '/api/cms/enter' ? 'no-referrer' : 'strict-origin-when-cross-origin',
+      pathname === '/api/cms/enter' ? 'no-referrer' : 'strict-origin-when-cross-origin',
     );
   }
   h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
@@ -55,6 +33,36 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (isProd) {
     h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
-
   return response;
+}
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const legacy = resolveLegacyRedirect(context.url.pathname);
+  if (legacy) {
+    if (legacy.status === 410) {
+      return applySecurityHeaders(
+        new Response('Gone', {
+          status: 410,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=86400',
+          },
+        }),
+        context.url.pathname,
+      );
+    }
+    return applySecurityHeaders(
+      new Response(null, {
+        status: 301,
+        headers: {
+          Location: legacy.location,
+          'Cache-Control': 'public, max-age=86400',
+        },
+      }),
+      context.url.pathname,
+    );
+  }
+
+  const response = await next();
+  return applySecurityHeaders(response, context.url.pathname);
 });

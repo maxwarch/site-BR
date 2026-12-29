@@ -1,5 +1,8 @@
 import { invalidateSiteDataCache } from './api';
 import { getApiConfig, isSameOrigin, verifyCmsSession, type CmsSession } from './cmsAuth';
+import { clientIp, rateLimit } from './rateLimit';
+
+const MAX_CMS_JSON_BYTES = 262_144; // 256 Ko
 
 export function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -15,6 +18,9 @@ export type CmsAuthResult =
 export async function requireCmsAuth(request: Request): Promise<CmsAuthResult> {
   if (!isSameOrigin(request)) {
     return { ok: false, response: jsonResponse({ error: 'Origine non autorisée.' }, 403) };
+  }
+  if (!rateLimit(`cms-api:${clientIp(request)}`, 60, 60_000)) {
+    return { ok: false, response: jsonResponse({ error: 'Trop de requêtes, réessayez dans un instant.' }, 429) };
   }
   const session = await verifyCmsSession(request);
   if (!session) {
@@ -90,9 +96,22 @@ export async function proxyJsonPutRequest(request: Request, upstreamPath: string
   const auth = await requireCmsAuth(request);
   if (!auth.ok) return auth.response;
 
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_CMS_JSON_BYTES) {
+    return jsonResponse({ error: 'Corps JSON trop volumineux.' }, 413);
+  }
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return jsonResponse({ error: 'Corps JSON invalide.' }, 400);
+  }
+  if (Buffer.byteLength(rawText, 'utf8') > MAX_CMS_JSON_BYTES) {
+    return jsonResponse({ error: 'Corps JSON trop volumineux.' }, 413);
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return jsonResponse({ error: 'Corps JSON invalide.' }, 400);
   }

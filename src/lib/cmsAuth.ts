@@ -1,7 +1,7 @@
 import { optionalEnv } from './api';
 import { clientIp, rateLimit } from './rateLimit';
 
-export const CMS_COOKIE_NAME = 'br_cms_session';
+export const CMS_COOKIE_NAME = import.meta.env.PROD ? '__Host-br_cms_session' : 'br_cms_session';
 const CMS_SECRET_RE = /^[A-Za-z0-9_-]{32,128}$/;
 
 export interface CmsSession {
