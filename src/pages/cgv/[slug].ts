@@ -46,7 +46,7 @@ function pdfResponse(bytes: Uint8Array, filename: string): Response {
 
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug ?? '';
-  const entry = CGV_DOCS[slug];
+  const entry = Object.hasOwn(CGV_DOCS, slug) ? CGV_DOCS[slug] : undefined;
   if (!entry) {
     return new Response('Not found', { status: 404 });
   }
@@ -84,6 +84,6 @@ export const GET: APIRoute = async ({ params }) => {
     if (cached) {
       return pdfResponse(cached.bytes, entry.filename);
     }
-    return Response.redirect(previewUrl, 302);
+    return new Response(null, { status: 302, headers: { Location: previewUrl } });
   }
 };

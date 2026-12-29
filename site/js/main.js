@@ -477,10 +477,12 @@
       setLabel('Inscription…');
 
       try {
+        const hpInput = form.querySelector('input[name="website"]');
+        const website = hpInput ? hpInput.value : '';
         const res = await fetch('/api/alertes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type, email }),
+          body: JSON.stringify({ type, email, website }),
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data?.ok) {

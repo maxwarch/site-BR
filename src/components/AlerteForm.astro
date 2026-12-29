@@ -24,6 +24,14 @@ const {
   {titre && <p class="alerte-box__titre">{titre}</p>}
   <p class="alerte-box__desc">{description}</p>
   <form class="alerte-box__form" data-alerte-form={type} novalidate>
+    <input
+      type="text"
+      name="website"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      hidden
+    />
     <label class="sr-only" for={`${idPrefix}-email`}>Adresse email</label>
     <input
       id={`${idPrefix}-email`}

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { optionalEnv } from '../../lib/api';
+import { isSameOrigin } from '../../lib/cmsAuth';
 import { clientIp, rateLimit } from '../../lib/rateLimit';
 
 export const prerender = false;
@@ -23,6 +24,10 @@ function json(data: unknown, status = 200): Response {
 }
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (!isSameOrigin(request)) {
+    return json({ error: 'Requête refusée.' }, 403);
+  }
+
   if (!rateLimit(`alertes:${clientIp(request, clientAddress)}`, 5, 60_000)) {
     return json({ error: 'Trop de requêtes, réessayez dans un instant.' }, 429);
   }
@@ -32,7 +37,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ error: 'Requête trop volumineuse.' }, 413);
   }
 
-  let body: { email?: unknown; type?: unknown };
+  let body: { email?: unknown; type?: unknown; website?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -42,6 +47,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const type = typeof body.type === 'string' ? body.type.trim() : '';
   if (type !== 'location' && type !== 'stages') {
     return json({ error: "Type d'alerte invalide." }, 400);
+  }
+
+  // Honeypot anti-bot : succès silencieux sans appeler Brevo
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    return json({ ok: true, message: SUCCESS_MESSAGES[type as AlerteType] });
   }
 
   const email = typeof body.email === 'string' ? body.email.trim().slice(0, 254) : '';
@@ -68,8 +78,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     });
 
     if (!res.ok) {
-      const errBody = await res.text().catch(() => '');
-      console.error(`alertes: POST /v1/internal/${type}/subscribe -> HTTP ${res.status}: ${errBody.slice(0, 200)}`);
+      console.error(`alertes: POST /v1/internal/${type}/subscribe -> HTTP ${res.status}`);
       return json({ error: "Une erreur est survenue lors de votre inscription. Veuillez réessayer." }, 502);
     }
 

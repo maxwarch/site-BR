@@ -1,6 +1,8 @@
 import { optionalEnv } from './api';
+import { clientIp, rateLimit } from './rateLimit';
 
 export const CMS_COOKIE_NAME = 'br_cms_session';
+const CMS_SECRET_RE = /^[A-Za-z0-9_-]{32,128}$/;
 
 export interface CmsSession {
   slack_user_id: string;
@@ -73,7 +75,11 @@ export function isSameOrigin(request: Request): boolean {
 
 export async function verifyCmsSession(request: Request): Promise<CmsSession | null> {
   const secret = parseCookie(request, CMS_COOKIE_NAME);
-  if (!secret) return null;
+  if (!secret || !CMS_SECRET_RE.test(secret)) return null;
+
+  if (!rateLimit(`cms-verify:${clientIp(request)}`, 60, 60_000)) {
+    return null;
+  }
 
   const cfg = getApiConfig();
   if (!cfg) return null;
