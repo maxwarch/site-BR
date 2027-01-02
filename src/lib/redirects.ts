@@ -35,6 +35,7 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/les-news/media': '/#videos',
   '/les-news/randeau-nautic': '/#videos',
   '/1ere-randeau-nautic-de-lannee': '/#videos',
+  '/produit/rand-eau-nautic': '/#videos',
 
   '/conditions-generales-de-vente': '/cgv/mentions-legales.pdf',
 };
