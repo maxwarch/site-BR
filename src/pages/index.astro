@@ -105,7 +105,7 @@ const umamiDomains = (optionalEnv('UMAMI_DOMAINS') ?? '').trim();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CDPA Bassin-Rond — Club de voile, stages &amp; location à Bouchain</title>
 <meta name="description" content="Club et école de voile à Bouchain (Nord) : stages jeunes et adultes, location canoë et paddle, tarifs adhésion, groupes et centres aérés, et les 24 heures du Bassin-Rond.">
-<link rel="canonical" href={`${SITE_URL}/`}>
+{indexable && <link rel="canonical" href={`${SITE_URL}/`}>}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="CDPA Bassin-Rond">
